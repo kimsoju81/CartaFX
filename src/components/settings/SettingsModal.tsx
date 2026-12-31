@@ -1,5 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, BellRing, CheckCircle2, Sun, Volume2, X } from 'lucide-react';
+import {
+  Bell,
+  BellRing,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  FileText,
+  Settings2,
+  Sun,
+  Trash2,
+  Volume2,
+  X,
+} from 'lucide-react';
 import {
   ApiConfig,
   CalendarFeedProvider,
@@ -18,6 +30,7 @@ import {
   sendDeviceNotification,
 } from '../../services/deviceAlerts';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
+import { TermsAndConditionsTab } from './TermsAndConditionsTab';
 
 interface SettingsModalProps {
   lang: Language;
@@ -33,6 +46,13 @@ interface SettingsModalProps {
   notifPermission: DeviceNotificationPermissionState;
   onRequestNotifPermission: () => Promise<void>;
 }
+
+type ApiKeyFieldName =
+  | 'twelvedataKey'
+  | 'polygonKey'
+  | 'finnhubKey'
+  | 'customCalendarUrl'
+  | 'customCalendarKey';
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   lang,
@@ -50,31 +70,177 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const t = getTranslations(lang);
   const [draft, setDraft] = useState<ApiConfig>(config);
+  const [visibleFields, setVisibleFields] = useState<Record<ApiKeyFieldName, boolean>>({
+    twelvedataKey: false,
+    polygonKey: false,
+    finnhubKey: false,
+    customCalendarUrl: false,
+    customCalendarKey: false,
+  });
+  const [activeTab, setActiveTab] = useState<'settings' | 'tc'>('settings');
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
   const wakeSupported = isWakeLockSupported();
   const bridgeActive = isAndroidBridgeAvailable();
 
   useEffect(() => {
     setDraft(config);
+    setActiveTab('settings');
+    setConfirmClearAll(false);
+    setVisibleFields({
+      twelvedataKey: false,
+      polygonKey: false,
+      finnhubKey: false,
+      customCalendarUrl: false,
+      customCalendarKey: false,
+    });
   }, [config, isOpen]);
 
   if (!isOpen) return null;
 
+  const sanitizeDraftForSave = (raw: ApiConfig): ApiConfig => {
+    const cleaned: ApiConfig = {
+      ...raw,
+      twelvedataKey: raw.twelvedataKey.trim(),
+      polygonKey: raw.polygonKey.trim(),
+      finnhubKey: raw.finnhubKey.trim(),
+      customCalendarUrl: raw.customCalendarUrl.trim(),
+      customCalendarKey: raw.customCalendarKey.trim(),
+    };
+
+    // Gracefully fall back to default keyless public feed if selected provider has no key
+    if (
+      (cleaned.marketProvider === 'twelvedata' &&
+        !cleaned.twelvedataKey &&
+        !serverStatus.envKeys.twelvedata) ||
+      (cleaned.marketProvider === 'polygon' &&
+        !cleaned.polygonKey &&
+        !serverStatus.envKeys.polygon) ||
+      (cleaned.marketProvider === 'finnhub' &&
+        !cleaned.finnhubKey &&
+        !serverStatus.envKeys.finnhub)
+    ) {
+      cleaned.marketProvider = 'auto';
+    }
+
+    if (
+      (cleaned.calendarProvider === 'finnhub' &&
+        !cleaned.finnhubKey &&
+        !serverStatus.envKeys.finnhub) ||
+      (cleaned.calendarProvider === 'custom' &&
+        !cleaned.customCalendarUrl &&
+        !serverStatus.envKeys.customCalendar)
+    ) {
+      cleaned.calendarProvider = 'public';
+    }
+
+    return cleaned;
+  };
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    onSaveConfig(draft);
+    onSaveConfig(sanitizeDraftForSave(draft));
     onClose();
   };
 
-  const handleClearKeys = () => {
-    setDraft({
-      ...draft,
+  const toggleFieldVisibility = (field: ApiKeyFieldName) => {
+    setVisibleFields((prev) => ({ ...prev, [field]: !prev[field] }));
+  };
+
+  const handleClearSingleField = (field: ApiKeyFieldName) => {
+    setDraft((prev) => {
+      const next: ApiConfig = { ...prev, [field]: '' };
+      if (
+        (field === 'twelvedataKey' &&
+          prev.marketProvider === 'twelvedata' &&
+          !serverStatus.envKeys.twelvedata) ||
+        (field === 'polygonKey' &&
+          prev.marketProvider === 'polygon' &&
+          !serverStatus.envKeys.polygon) ||
+        (field === 'finnhubKey' &&
+          prev.marketProvider === 'finnhub' &&
+          !serverStatus.envKeys.finnhub)
+      ) {
+        next.marketProvider = 'auto';
+      }
+      if (
+        (field === 'finnhubKey' &&
+          prev.calendarProvider === 'finnhub' &&
+          !serverStatus.envKeys.finnhub) ||
+        (field === 'customCalendarUrl' &&
+          prev.calendarProvider === 'custom' &&
+          !serverStatus.envKeys.customCalendar)
+      ) {
+        next.calendarProvider = 'public';
+      }
+      return next;
+    });
+  };
+
+  const handleConfirmClearAllKeys = () => {
+    setDraft((prev) => ({
+      ...prev,
+      marketProvider: 'auto',
+      calendarProvider: 'public',
       twelvedataKey: '',
       polygonKey: '',
       finnhubKey: '',
       customCalendarUrl: '',
       customCalendarKey: '',
-    });
+    }));
+    setConfirmClearAll(false);
   };
+
+  const hasAnySavedKey = Boolean(
+    draft.twelvedataKey ||
+      draft.polygonKey ||
+      draft.finnhubKey ||
+      draft.customCalendarUrl ||
+      draft.customCalendarKey
+  );
+
+  const apiKeyFields: Array<{
+    field: ApiKeyFieldName;
+    label: string;
+    envName: string;
+    placeholder: string;
+    envActive: boolean;
+  }> = [
+    {
+      field: 'twelvedataKey',
+      label: t.twelvedataKeyLabel,
+      envName: 'TWELVE_DATA_API_KEY',
+      placeholder: 'Twelve Data API Key',
+      envActive: Boolean(serverStatus.envKeys.twelvedata),
+    },
+    {
+      field: 'polygonKey',
+      label: t.polygonKeyLabel,
+      envName: 'POLYGON_API_KEY',
+      placeholder: 'Polygon API Key',
+      envActive: Boolean(serverStatus.envKeys.polygon),
+    },
+    {
+      field: 'finnhubKey',
+      label: t.finnhubKeyLabel,
+      envName: 'FINNHUB_API_KEY',
+      placeholder: 'Finnhub API Key',
+      envActive: Boolean(serverStatus.envKeys.finnhub),
+    },
+    {
+      field: 'customCalendarUrl',
+      label: t.customCalUrlLabel,
+      envName: 'ECONOMIC_CALENDAR_URL',
+      placeholder: 'Economic Calendar API URL',
+      envActive: Boolean(serverStatus.envKeys.customCalendar),
+    },
+    {
+      field: 'customCalendarKey',
+      label: t.customCalKeyLabel,
+      envName: 'ECONOMIC_CALENDAR_API_KEY',
+      placeholder: 'Economic Calendar API Key',
+      envActive: Boolean(serverStatus.envKeys.customCalendarKey),
+    },
+  ];
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -82,19 +248,67 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         onSubmit={handleSave}
         className="w-full sm:max-w-xl max-h-[90vh] flex flex-col bg-[#111622] border border-[#1E2638] rounded-t-2xl sm:rounded-xl overflow-hidden shadow-2xl"
       >
-        {/* Header */}
-        <div className="px-4 py-3 border-b border-[#1E2638] flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-white">{t.settingsTitle}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-[#1A2234]"
+        {/* Header with Settings & T&C Tabs */}
+        <div className="px-3 sm:px-4 pt-2.5 pb-2 border-b border-[#1E2638] bg-[#0F141F] flex items-center justify-between gap-2 shrink-0">
+          <div
+            role="tablist"
+            aria-label={t.settingsTitle}
+            className="flex items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar"
           >
-            <X className="w-4 h-4" />
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'settings'}
+              onClick={() => setActiveTab('settings')}
+              className={`min-h-[36px] px-2.5 sm:px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                activeTab === 'settings'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-[#161C2C] text-slate-300 hover:text-white border border-[#1E2638]'
+              }`}
+            >
+              <Settings2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{t.settingsTitle}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'tc'}
+              onClick={() => setActiveTab('tc')}
+              className={`min-h-[36px] px-2.5 sm:px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                activeTab === 'tc'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-[#161C2C] text-slate-300 hover:text-white border border-[#1E2638]'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span>T&amp;C</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => onChangeLang(lang === 'ms' ? 'en' : 'ms')}
+              className="min-h-[34px] px-2 rounded-md bg-[#161C2C] border border-[#1E2638] text-[11px] font-mono-tabular font-semibold text-slate-200 hover:text-white hover:border-slate-600 whitespace-nowrap"
+            >
+              {lang === 'ms' ? 'MS / EN' : 'EN / MS'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.close}
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-[#1A2234]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto terminal-scroll p-4 space-y-5 text-xs">
+          {activeTab === 'tc' ? (
+            <TermsAndConditionsTab lang={lang} />
+          ) : (
+            <>
           {/* Language */}
           <div className="space-y-2">
             <label className="block font-semibold text-slate-200">{t.languageLabel}</label>
@@ -328,46 +542,68 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <option value="public">{t.providerPublic}</option>
                 <option value="twelvedata">{t.providerTwelveData}</option>
                 <option value="polygon">{t.providerPolygon}</option>
+                <option value="finnhub">{t.providerFinnhub}</option>
               </select>
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-slate-400">{t.twelvedataKeyLabel}</span>
-                {serverStatus.envKeys.twelvedata && (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
-                    <CheckCircle2 className="w-3 h-3" />
-                    {t.envKeyActive}
-                  </span>
-                )}
-              </div>
-              <input
-                type="password"
-                value={draft.twelvedataKey}
-                onChange={(e) => setDraft({ ...draft, twelvedataKey: e.target.value })}
-                placeholder="Twelve Data API Key"
-                className="w-full min-h-[38px] px-2.5 rounded bg-[#111622] border border-[#1E2638] text-slate-100 font-mono-tabular"
-              />
-            </div>
+            {apiKeyFields.map(({ field, label, envName, placeholder, envActive }) => {
+              const value = draft[field];
+              const isVisible = visibleFields[field];
+              const hasValue = value.length > 0;
 
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-slate-400">{t.polygonKeyLabel}</span>
-                {serverStatus.envKeys.polygon && (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
-                    <CheckCircle2 className="w-3 h-3" />
-                    {t.envKeyActive}
-                  </span>
-                )}
-              </div>
-              <input
-                type="password"
-                value={draft.polygonKey}
-                onChange={(e) => setDraft({ ...draft, polygonKey: e.target.value })}
-                placeholder="Polygon API Key"
-                className="w-full min-h-[38px] px-2.5 rounded bg-[#111622] border border-[#1E2638] text-slate-100 font-mono-tabular"
-              />
-            </div>
+              return (
+                <div key={field} className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span className="text-slate-300 font-medium">{label}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#111622] border border-[#1E2638] text-[10px] font-mono-tabular text-slate-400">
+                        {envName}
+                      </span>
+                    </div>
+                    {envActive && (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 shrink-0">
+                        <CheckCircle2 className="w-3 h-3" />
+                        {t.envKeyActive}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <div className="relative flex-1 min-w-0">
+                      <input
+                        type={isVisible ? 'text' : 'password'}
+                        value={value}
+                        autoComplete="off"
+                        spellCheck={false}
+                        onChange={(e) => setDraft({ ...draft, [field]: e.target.value })}
+                        placeholder={placeholder}
+                        className="w-full min-h-[38px] pl-2.5 pr-9 rounded bg-[#111622] border border-[#1E2638] focus:border-blue-500/70 focus:outline-none text-slate-100 font-mono-tabular placeholder:text-slate-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => toggleFieldVisibility(field)}
+                        aria-label={isVisible ? t.hideKeyLabel : t.showKeyLabel}
+                        title={isVisible ? t.hideKeyLabel : t.showKeyLabel}
+                        className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded text-slate-400 hover:text-white hover:bg-[#1A2234] transition-colors"
+                      >
+                        {isVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleClearSingleField(field)}
+                      disabled={!hasValue}
+                      aria-label={`${t.clearSingleKeyLabel}: ${label}`}
+                      title={t.clearSingleKeyLabel}
+                      className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded bg-[#111622] border border-[#1E2638] text-slate-400 hover:text-rose-300 hover:border-rose-500/50 hover:bg-rose-500/10 disabled:opacity-35 disabled:hover:text-slate-400 disabled:hover:border-[#1E2638] disabled:hover:bg-[#111622] transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Economic Calendar API Section */}
@@ -389,50 +625,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </select>
             </div>
 
-            {draft.calendarProvider === 'finnhub' && (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-slate-400">{t.finnhubKeyLabel}</span>
-                  {serverStatus.envKeys.finnhub && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
-                      <CheckCircle2 className="w-3 h-3" />
-                      {t.envKeyActive}
-                    </span>
-                  )}
-                </div>
-                <input
-                  type="password"
-                  value={draft.finnhubKey}
-                  onChange={(e) => setDraft({ ...draft, finnhubKey: e.target.value })}
-                  placeholder="Finnhub API Key"
-                  className="w-full min-h-[38px] px-2.5 rounded bg-[#111622] border border-[#1E2638] text-slate-100 font-mono-tabular"
-                />
-              </div>
-            )}
-
-            {draft.calendarProvider === 'custom' && (
-              <>
-                <div>
-                  <span className="text-slate-400 block mb-1">{t.customCalUrlLabel}</span>
-                  <input
-                    type="url"
-                    value={draft.customCalendarUrl}
-                    onChange={(e) => setDraft({ ...draft, customCalendarUrl: e.target.value })}
-                    placeholder="https://api.example.com/economic-calendar"
-                    className="w-full min-h-[38px] px-2.5 rounded bg-[#111622] border border-[#1E2638] text-slate-100 font-mono-tabular"
-                  />
-                </div>
-                <div>
-                  <span className="text-slate-400 block mb-1">{t.customCalKeyLabel}</span>
-                  <input
-                    type="password"
-                    value={draft.customCalendarKey}
-                    onChange={(e) => setDraft({ ...draft, customCalendarKey: e.target.value })}
-                    placeholder="Optional Bearer / X-API-Key"
-                    className="w-full min-h-[38px] px-2.5 rounded bg-[#111622] border border-[#1E2638] text-slate-100 font-mono-tabular"
-                  />
-                </div>
-              </>
+            {draft.calendarProvider !== 'public' && (
+              <p className="text-[11px] text-slate-400">{t.calendarKeySyncedHint}</p>
             )}
 
             <div className="pt-2 border-t border-[#1E2638]/70 space-y-2">
@@ -471,32 +665,77 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <p className="text-[11px] text-slate-400">{t.preNewsLeadHint}</p>
             </div>
           </div>
+            </>
+          )}
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-[#1E2638] bg-[#0F141F] flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={handleClearKeys}
-            className="min-h-[40px] px-3 py-2 rounded-md text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors"
-          >
-            {t.clearKeys}
-          </button>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[40px] px-4 py-2 rounded-md bg-[#161C2C] text-slate-200 text-xs font-medium hover:bg-[#1E2638]"
-            >
-              {t.cancel}
-            </button>
-            <button
-              type="submit"
-              className="min-h-[40px] px-4 py-2 rounded-md bg-blue-600 text-white text-xs font-medium hover:bg-blue-500"
-            >
-              {t.saveAndReconnect}
-            </button>
-          </div>
+        <div className="px-4 py-3 border-t border-[#1E2638] bg-[#0F141F] flex flex-wrap items-center justify-between gap-2">
+          {activeTab === 'tc' ? (
+            <div className="w-full flex items-center justify-between gap-2">
+              <span className="text-[11px] text-slate-400">
+                {lang === 'ms'
+                  ? 'Strategi Carta Bogel (SCB) · CartaFX Terminal'
+                  : 'Strategi Carta Bogel (SCB) · CartaFX Terminal'}
+              </span>
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[40px] px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium"
+              >
+                {t.close}
+              </button>
+            </div>
+          ) : (
+            <>
+              {confirmClearAll ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-rose-300">
+                    {t.confirmClearAllPrompt}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleConfirmClearAllKeys}
+                    className="min-h-[36px] px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition-colors"
+                  >
+                    {t.confirmClearYes}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearAll(false)}
+                    className="min-h-[36px] px-2.5 py-1.5 rounded-md bg-[#161C2C] hover:bg-[#1E2638] text-slate-300 text-xs font-medium transition-colors"
+                  >
+                    {t.cancel}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearAll(true)}
+                  disabled={!hasAnySavedKey}
+                  className="min-h-[40px] px-3 py-2 rounded-md text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 disabled:opacity-40 disabled:hover:text-slate-400 disabled:hover:bg-transparent transition-colors inline-flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{t.clearKeys}</span>
+                </button>
+              )}
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[40px] px-4 py-2 rounded-md bg-[#161C2C] text-slate-200 text-xs font-medium hover:bg-[#1E2638]"
+                >
+                  {t.cancel}
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[40px] px-4 py-2 rounded-md bg-blue-600 text-white text-xs font-medium hover:bg-blue-500"
+                >
+                  {t.saveAndReconnect}
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </form>
     </div>

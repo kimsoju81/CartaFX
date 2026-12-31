@@ -1998,8 +1998,16 @@ export default function App() {
         config={apiConfig}
         serverStatus={serverStatus}
         onSaveConfig={(next) => {
-          setApiConfig(next);
-          window.localStorage.setItem(STORAGE_API_KEY, JSON.stringify(next));
+          const normalized: ApiConfig = {
+            ...next,
+            twelvedataKey: next.twelvedataKey.trim(),
+            polygonKey: next.polygonKey.trim(),
+            finnhubKey: next.finnhubKey.trim(),
+            customCalendarUrl: next.customCalendarUrl.trim(),
+            customCalendarKey: next.customCalendarKey.trim(),
+          };
+          setApiConfig(normalized);
+          window.localStorage.setItem(STORAGE_API_KEY, JSON.stringify(normalized));
           setReloadNonce((n) => n + 1);
         }}
         deviceAlertPrefs={deviceAlertPrefs}

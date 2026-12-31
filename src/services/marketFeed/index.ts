@@ -111,6 +111,7 @@ export interface ServerEnvStatus {
     polygon: boolean;
     finnhub: boolean;
     customCalendar: boolean;
+    customCalendarKey?: boolean;
   };
 }
 
@@ -118,7 +119,13 @@ export async function fetchServerStatus(): Promise<ServerEnvStatus> {
   const res = await fetch('/api/market/status');
   if (!res.ok) {
     return {
-      envKeys: { twelvedata: false, polygon: false, finnhub: false, customCalendar: false },
+      envKeys: {
+        twelvedata: false,
+        polygon: false,
+        finnhub: false,
+        customCalendar: false,
+        customCalendarKey: false,
+      },
     };
   }
   return res.json();
@@ -154,6 +161,9 @@ export async function fetchHistoricalKlines(
   }
   if (apiConfig.polygonKey.trim()) {
     headers['x-polygon-key'] = apiConfig.polygonKey.trim();
+  }
+  if (apiConfig.finnhubKey.trim()) {
+    headers['x-finnhub-key'] = apiConfig.finnhubKey.trim();
   }
 
   const url = `/api/market/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(
@@ -351,8 +361,13 @@ export function subscribeLiveMarketStream(
     };
   }
 
-  // 3. Keyless Public FX (Yahoo FX) & Server-key Twelve Data / Polygon live refresh loop
-  if (provider === 'yahoo_fx' || provider === 'twelvedata' || provider === 'polygon') {
+  // 3. Keyless Public FX (Yahoo FX) & Server-key Twelve Data / Polygon / Finnhub live refresh loop
+  if (
+    provider === 'yahoo_fx' ||
+    provider === 'twelvedata' ||
+    provider === 'polygon' ||
+    provider === 'finnhub'
+  ) {
     callbacks.onStatusChange('LIVE');
     pollTimer = setInterval(async () => {
       if (disposed) return;

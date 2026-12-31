@@ -63,7 +63,7 @@ export interface MarketQuote {
 
 export type ConnectionState = 'LIVE' | 'CONNECTING' | 'API_KEY_REQUIRED' | 'DISCONNECTED';
 
-export type MarketFeedProvider = 'auto' | 'public' | 'twelvedata' | 'polygon';
+export type MarketFeedProvider = 'auto' | 'public' | 'twelvedata' | 'polygon' | 'finnhub';
 export type CalendarFeedProvider = 'public' | 'finnhub' | 'custom';
 
 export interface ApiConfig {

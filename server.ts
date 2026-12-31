@@ -185,6 +185,85 @@ function intervalToPolygon(tf: string): { multiplier: number; timespan: string; 
   }
 }
 
+const SYMBOL_TO_FINNHUB: Record<string, { endpoint: 'forex' | 'crypto'; symbol: string }> = {
+  EURUSD: { endpoint: 'forex', symbol: 'OANDA:EUR_USD' },
+  GBPUSD: { endpoint: 'forex', symbol: 'OANDA:GBP_USD' },
+  USDJPY: { endpoint: 'forex', symbol: 'OANDA:USD_JPY' },
+  AUDUSD: { endpoint: 'forex', symbol: 'OANDA:AUD_USD' },
+  NZDUSD: { endpoint: 'forex', symbol: 'OANDA:NZD_USD' },
+  USDCAD: { endpoint: 'forex', symbol: 'OANDA:USD_CAD' },
+  USDCHF: { endpoint: 'forex', symbol: 'OANDA:USD_CHF' },
+  EURAUD: { endpoint: 'forex', symbol: 'OANDA:EUR_AUD' },
+  EURCAD: { endpoint: 'forex', symbol: 'OANDA:EUR_CAD' },
+  EURCHF: { endpoint: 'forex', symbol: 'OANDA:EUR_CHF' },
+  EURGBP: { endpoint: 'forex', symbol: 'OANDA:EUR_GBP' },
+  EURJPY: { endpoint: 'forex', symbol: 'OANDA:EUR_JPY' },
+  GBPJPY: { endpoint: 'forex', symbol: 'OANDA:GBP_JPY' },
+  GBPCHF: { endpoint: 'forex', symbol: 'OANDA:GBP_CHF' },
+  AUDJPY: { endpoint: 'forex', symbol: 'OANDA:AUD_JPY' },
+  AUDNZD: { endpoint: 'forex', symbol: 'OANDA:AUD_NZD' },
+  CADJPY: { endpoint: 'forex', symbol: 'OANDA:CAD_JPY' },
+  CHFJPY: { endpoint: 'forex', symbol: 'OANDA:CHF_JPY' },
+  NZDJPY: { endpoint: 'forex', symbol: 'OANDA:NZD_JPY' },
+  XAUUSD: { endpoint: 'forex', symbol: 'OANDA:XAU_USD' },
+  BTCUSDT: { endpoint: 'crypto', symbol: 'BINANCE:BTCUSDT' },
+};
+
+function intervalToFinnhub(tf: string): { resolution: string; lookbackSec: number; aggregate4H: boolean } {
+  switch (tf) {
+    case '1m':
+      return { resolution: '1', lookbackSec: 60 * 400, aggregate4H: false };
+    case '5m':
+      return { resolution: '5', lookbackSec: 5 * 60 * 400, aggregate4H: false };
+    case '15m':
+      return { resolution: '15', lookbackSec: 15 * 60 * 400, aggregate4H: false };
+    case '30m':
+      return { resolution: '30', lookbackSec: 30 * 60 * 400, aggregate4H: false };
+    case '1H':
+      return { resolution: '60', lookbackSec: 60 * 60 * 400, aggregate4H: false };
+    case '4H':
+      return { resolution: '60', lookbackSec: 60 * 60 * 900, aggregate4H: true };
+    case '1W':
+      return { resolution: 'W', lookbackSec: 7 * 86400 * 260, aggregate4H: false };
+    case '1D':
+    default:
+      return { resolution: 'D', lookbackSec: 86400 * 365, aggregate4H: false };
+  }
+}
+
+function isSafeExternalCalendarUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) {
+      return false;
+    }
+    if (host === '::1' || host === '[::1]' || host.startsWith('fe80:') || host.startsWith('fc') || host.startsWith('fd')) {
+      return false;
+    }
+    // Block IPv4 loopback, private RFC1918, link-local / cloud metadata, and unspecified ranges
+    const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (ipv4Match) {
+      const a = Number(ipv4Match[1]);
+      const b = Number(ipv4Match[2]);
+      if (
+        a === 0 ||
+        a === 10 ||
+        a === 127 ||
+        (a === 169 && b === 254) ||
+        (a === 172 && b >= 16 && b <= 31) ||
+        (a === 192 && b === 168)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function fetchJsonWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 10000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -362,7 +441,10 @@ async function startServer() {
         twelvedata: Boolean(process.env.TWELVE_DATA_API_KEY),
         polygon: Boolean(process.env.POLYGON_API_KEY),
         finnhub: Boolean(process.env.FINNHUB_API_KEY),
-        customCalendar: Boolean(process.env.ECONOMIC_CALENDAR_API_URL),
+        customCalendar: Boolean(
+          process.env.ECONOMIC_CALENDAR_URL || process.env.ECONOMIC_CALENDAR_API_URL
+        ),
+        customCalendarKey: Boolean(process.env.ECONOMIC_CALENDAR_API_KEY),
       },
     });
   });
@@ -376,29 +458,31 @@ async function startServer() {
 
     const tdKey = String(req.headers['x-twelvedata-key'] || process.env.TWELVE_DATA_API_KEY || '').trim();
     const polyKey = String(req.headers['x-polygon-key'] || process.env.POLYGON_API_KEY || '').trim();
+    const finnhubKey = String(req.headers['x-finnhub-key'] || process.env.FINNHUB_API_KEY || '').trim();
 
-    // Determine effective provider (default 'auto' uses optional keys if supplied, otherwise keyless public feeds)
+    // Determine effective provider; gracefully fall back to keyless public feeds whenever a key is empty
     let effectiveProvider = providerParam;
     if (effectiveProvider === 'auto') {
       if (tdKey && !PUBLIC_BINANCE_MAP[symbol]) {
         effectiveProvider = 'twelvedata';
       } else if (polyKey && !PUBLIC_BINANCE_MAP[symbol]) {
         effectiveProvider = 'polygon';
+      } else if (finnhubKey && !PUBLIC_BINANCE_MAP[symbol]) {
+        effectiveProvider = 'finnhub';
       } else {
         effectiveProvider = 'public';
       }
+    } else if (
+      (effectiveProvider === 'twelvedata' && !tdKey) ||
+      (effectiveProvider === 'polygon' && !polyKey) ||
+      (effectiveProvider === 'finnhub' && !finnhubKey)
+    ) {
+      effectiveProvider = 'public';
     }
 
     try {
       // Optional Twelve Data provider
       if (effectiveProvider === 'twelvedata') {
-        if (!tdKey) {
-          return res.status(401).json({
-            code: 'API_KEY_REQUIRED',
-            provider: 'twelvedata',
-            message: 'Twelve Data API key required when Twelve Data provider is selected.',
-          });
-        }
         const tdSymbol = SYMBOL_TO_TWELVEDATA[symbol] || symbol;
         const tdInterval = INTERVAL_TO_TWELVEDATA[interval] || '15min';
         const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(
@@ -511,6 +595,66 @@ async function startServer() {
           isProxy: false,
           candles,
         });
+      }
+
+      // Optional Finnhub provider
+      if (effectiveProvider === 'finnhub' && finnhubKey) {
+        const fhMeta = SYMBOL_TO_FINNHUB[symbol];
+        if (fhMeta) {
+          const { resolution, lookbackSec, aggregate4H } = intervalToFinnhub(interval);
+          const toSec = Math.floor(Date.now() / 1000);
+          const fromSec = toSec - lookbackSec;
+          const url = `https://finnhub.io/api/v1/${fhMeta.endpoint}/candle?symbol=${encodeURIComponent(
+            fhMeta.symbol
+          )}&resolution=${encodeURIComponent(resolution)}&from=${fromSec}&to=${toSec}&token=${encodeURIComponent(
+            finnhubKey
+          )}`;
+
+          const r = await fetchJsonWithTimeout(url);
+          const data = (await r.json()) as {
+            s?: string;
+            t?: number[];
+            o?: number[];
+            h?: number[];
+            l?: number[];
+            c?: number[];
+            v?: number[];
+            error?: string;
+          };
+
+          if (r.ok && data.s === 'ok' && Array.isArray(data.t) && data.t.length > 0) {
+            let candles: NormalizedCandle[] = [];
+            for (let i = 0; i < data.t.length; i++) {
+              const t = Number(data.t[i]);
+              const o = Number(data.o?.[i]);
+              const h = Number(data.h?.[i]);
+              const l = Number(data.l?.[i]);
+              const c = Number(data.c?.[i]);
+              const v = Number(data.v?.[i] ?? 0);
+              if (Number.isFinite(t) && Number.isFinite(o) && Number.isFinite(h) && Number.isFinite(l) && Number.isFinite(c)) {
+                candles.push({ time: t, open: o, high: h, low: l, close: c, volume: Number.isFinite(v) ? v : 0 });
+              }
+            }
+            candles.sort((a, b) => a.time - b.time);
+            if (aggregate4H) {
+              candles = aggregate4HCandles(candles);
+            }
+            if (candles.length > limit) {
+              candles = candles.slice(-limit);
+            }
+            if (candles.length > 0) {
+              return res.json({
+                symbol,
+                interval,
+                provider: 'finnhub',
+                streamSymbol: fhMeta.symbol,
+                isProxy: false,
+                candles,
+              });
+            }
+          }
+          // Fall through gracefully to default keyless public feed if Finnhub tier lacks forex candle access
+        }
       }
 
       // Default Keyless Public Feeds:
@@ -783,7 +927,10 @@ async function startServer() {
   app.get('/api/calendar', async (req: Request, res: Response) => {
     const provider = String(req.query.provider || 'public').toLowerCase();
     const customUrl = String(
-      req.headers['x-calendar-url'] || process.env.ECONOMIC_CALENDAR_API_URL || ''
+      req.headers['x-calendar-url'] ||
+        process.env.ECONOMIC_CALENDAR_URL ||
+        process.env.ECONOMIC_CALENDAR_API_URL ||
+        ''
     ).trim();
     const customKey = String(
       req.headers['x-calendar-key'] || process.env.ECONOMIC_CALENDAR_API_KEY || ''
@@ -793,12 +940,12 @@ async function startServer() {
     ).trim();
 
     try {
-      // Custom JSON endpoint
-      if (provider === 'custom') {
-        if (!customUrl) {
+      // Custom JSON endpoint (falls back gracefully to public feed when URL is empty)
+      if (provider === 'custom' && customUrl) {
+        if (!isSafeExternalCalendarUrl(customUrl)) {
           return res.status(400).json({
-            code: 'CALENDAR_CONFIG_REQUIRED',
-            message: 'Custom economic calendar URL is not configured.',
+            code: 'INVALID_CALENDAR_URL',
+            message: 'Custom economic calendar URL must be a valid public HTTPS endpoint.',
           });
         }
         const headers: Record<string, string> = {};
@@ -839,14 +986,8 @@ async function startServer() {
         return res.json({ provider: 'custom', events });
       }
 
-      // Finnhub Economic Calendar
-      if (provider === 'finnhub') {
-        if (!finnhubKey) {
-          return res.status(401).json({
-            code: 'API_KEY_REQUIRED',
-            message: 'Finnhub API key is required for the Finnhub Economic Calendar feed.',
-          });
-        }
+      // Finnhub Economic Calendar (falls back gracefully to public feed when key is empty)
+      if (provider === 'finnhub' && finnhubKey) {
         const now = new Date();
         const from = new Date(now.getTime() - 2 * 86400_000).toISOString().slice(0, 10);
         const to = new Date(now.getTime() + 7 * 86400_000).toISOString().slice(0, 10);
