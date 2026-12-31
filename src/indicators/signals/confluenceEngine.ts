@@ -95,8 +95,8 @@ export const SCB_SIGNAL_OPTIONS: SignalIndicatorOption<ScbSignalId>[] = [
 ];
 
 export const DEFAULT_SIGNAL_SELECTION: SignalSelectionConfig = {
-  core: ['ma', 'rsi'],
-  scb: ['pivotH1', 'caReS'],
+  core: ['ma', 'rsi', 'macd'],
+  scb: ['pivotH1', 'caReS', 'licik15'],
 };
 
 export interface TradingModeMeta {
@@ -115,31 +115,31 @@ export const SIGNAL_TRADING_MODES: TradingModeMeta[] = [
     id: 'scalper',
     label: 'Scalper',
     minAgree: 3,
-    minAgreeWithOpposing: 4,
-    maxOpposing: 1,
+    minAgreeWithOpposing: 3,
+    maxOpposing: 2,
     thresholdExpr: '≥3',
-    descMs: 'Lalai — perlu ≥3 setuju (atau ≥4 jika ada 1 undi lawan)',
-    descEn: 'Default — needs ≥3 agreeing (or ≥4 with 1 opposing vote)',
+    descMs: 'Lalai — perlu ≥3 setuju (maks 2 undi lawan, setuju > lawan)',
+    descEn: 'Default — needs ≥3 agreeing (max 2 opposing, agreeing > opposing)',
   },
   {
     id: 'risky',
     label: 'Risky',
     minAgree: 2,
     minAgreeWithOpposing: 2,
-    maxOpposing: 1,
+    maxOpposing: 2,
     thresholdExpr: '≥2',
-    descMs: 'Agresif — perlu ≥2 setuju (benarkan maks 1 undi lawan)',
-    descEn: 'Aggressive — needs ≥2 agreeing (allows up to 1 opposing vote)',
+    descMs: 'Agresif — perlu ≥2 setuju (maks 2 undi lawan, setuju > lawan)',
+    descEn: 'Aggressive — needs ≥2 agreeing (max 2 opposing, agreeing > opposing)',
   },
   {
     id: 'intraday',
     label: 'Intraday',
     minAgree: 4,
     minAgreeWithOpposing: 4,
-    maxOpposing: 1,
+    maxOpposing: 2,
     thresholdExpr: '≥4',
-    descMs: 'Ketat — perlu ≥4 setuju (benarkan maks 1 undi lawan)',
-    descEn: 'Strict — needs ≥4 agreeing (allows up to 1 opposing vote)',
+    descMs: 'Ketat — perlu ≥4 setuju (maks 2 undi lawan, setuju > lawan)',
+    descEn: 'Strict — needs ≥4 agreeing (max 2 opposing, agreeing > opposing)',
   },
 ];
 
@@ -172,9 +172,9 @@ export interface TradingModeConfluenceCheck {
 
 /**
  * Evaluates BUY vs SELL votes using per-mode thresholds and opposing-vote allowances:
- * - Risky: >= 2 agreeing, allows up to 1 opposing vote (agree > opposing)
- * - Scalper (default): >= 3 agreeing with 0 opposing, OR >= 4 agreeing with 1 opposing (agree > opposing)
- * - Intraday: >= 4 agreeing, allows up to 1 opposing vote (agree > opposing)
+ * - Risky: >= 2 agreeing, allows up to 2 opposing votes (agreeing > opposing)
+ * - Scalper (default): >= 3 agreeing, allows up to 2 opposing votes (agreeing > opposing)
+ * - Intraday: >= 4 agreeing, allows up to 2 opposing votes (agreeing > opposing)
  */
 export function evaluateTradingModeConfluence(
   buyCount: number,
@@ -200,7 +200,7 @@ export function evaluateTradingModeConfluence(
       direction: 'NEUTRAL',
       agreeCount: buyCount,
       opposingCount: sellCount,
-      effectiveRequired: meta.minAgreeWithOpposing,
+      effectiveRequired: meta.minAgree,
       filterReasonCode: 'OPPOSING_VOTE',
       filterReasonMs: `Undi seimbang (${buyCount} BELI vs ${sellCount} JUAL)`,
       filterReasonEn: `Tied votes (${buyCount} BUY vs ${sellCount} SELL)`,
@@ -216,43 +216,18 @@ export function evaluateTradingModeConfluence(
       direction: 'NEUTRAL',
       agreeCount: agree,
       opposingCount: oppose,
-      effectiveRequired: meta.minAgreeWithOpposing,
+      effectiveRequired: meta.minAgree,
       filterReasonCode: 'OPPOSING_VOTE',
       filterReasonMs: `Terdapat ${oppose} undi lawan (maks dibenarkan: ${meta.maxOpposing})`,
       filterReasonEn: `${oppose} opposing votes (max allowed: ${meta.maxOpposing})`,
     };
   }
 
-  if (oppose === 1) {
-    const req = meta.minAgreeWithOpposing;
-    if (agree >= req && agree > oppose) {
-      return {
-        direction: candidateDir,
-        agreeCount: agree,
-        opposingCount: oppose,
-        effectiveRequired: req,
-        filterReasonCode: null,
-        filterReasonMs: null,
-        filterReasonEn: null,
-      };
-    }
-    return {
-      direction: 'NEUTRAL',
-      agreeCount: agree,
-      opposingCount: oppose,
-      effectiveRequired: req,
-      filterReasonCode: 'OPPOSING_VOTE',
-      filterReasonMs: `Terdapat 1 undi lawan (perlu ≥${req} setuju, sekarang: ${agree})`,
-      filterReasonEn: `1 opposing vote (need ≥${req} agreeing, now: ${agree})`,
-    };
-  }
-
-  // oppose === 0
-  if (agree >= meta.minAgree) {
+  if (agree >= meta.minAgree && agree > oppose) {
     return {
       direction: candidateDir,
       agreeCount: agree,
-      opposingCount: 0,
+      opposingCount: oppose,
       effectiveRequired: meta.minAgree,
       filterReasonCode: null,
       filterReasonMs: null,
@@ -263,11 +238,17 @@ export function evaluateTradingModeConfluence(
   return {
     direction: 'NEUTRAL',
     agreeCount: agree,
-    opposingCount: 0,
+    opposingCount: oppose,
     effectiveRequired: meta.minAgree,
     filterReasonCode: 'LOW_CONFLUENCE',
-    filterReasonMs: `Perlu ≥${meta.minAgree} setuju (sekarang: ${agree})`,
-    filterReasonEn: `Need ≥${meta.minAgree} agreeing (now: ${agree})`,
+    filterReasonMs:
+      oppose > 0
+        ? `Perlu ≥${meta.minAgree} setuju (sekarang: ${agree}, ${oppose} undi lawan)`
+        : `Perlu ≥${meta.minAgree} setuju (sekarang: ${agree})`,
+    filterReasonEn:
+      oppose > 0
+        ? `Need ≥${meta.minAgree} agreeing (now: ${agree}, ${oppose} opposing)`
+        : `Need ≥${meta.minAgree} agreeing (now: ${agree})`,
   };
 }
 
@@ -1098,8 +1079,8 @@ export function evaluateConfluenceSignals(params: {
   }
 
   const pipSize = getPipSize(symbol);
-  const spreadPrice = spreadPips * pipSize;
-  const currentPrice = candles[candles.length - 1].close; // Bid price
+  const halfSpread = (spreadPips * pipSize) / 2;
+  const currentPrice = candles[candles.length - 1].close; // Mid price
   const atrPips = estimateAtrPips(candles, settings, pipSize);
 
   const votes: IndicatorSignalVote[] = [
@@ -1219,14 +1200,14 @@ export function evaluateConfluenceSignals(params: {
     } else {
       tpPips = candidateTpPips;
       slPips = candidateSlPips;
-      // Strict broker spread accounting:
-      // BUY enters at Ask (Bid + spread); SELL enters at Bid.
+      // Symmetric broker spread accounting around mid-price:
+      // BUY enters at Ask (mid + halfSpread); SELL enters at Bid (mid - halfSpread).
       if (direction === 'BUY') {
-        entryPrice = currentPrice + spreadPrice;
+        entryPrice = currentPrice + halfSpread;
         tpPrice = entryPrice + tpPips * pipSize;
         slPrice = entryPrice - slPips * pipSize;
       } else {
-        entryPrice = currentPrice;
+        entryPrice = currentPrice - halfSpread;
         tpPrice = entryPrice - tpPips * pipSize;
         slPrice = entryPrice + slPips * pipSize;
       }

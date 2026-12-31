@@ -283,6 +283,7 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
     trackedSignal &&
     (trackedSignal.status === 'INVALIDATED' ||
       trackedSignal.invalidationCode === 'TP_HIT' ||
+      trackedSignal.invalidationCode === 'MIN_5_PROFIT' ||
       trackedSignal.status === 'EXPIRED')
       ? (lang === 'ms' ? trackedSignal.invalidationReasonMs : trackedSignal.invalidationReasonEn)
       : null;
@@ -427,6 +428,16 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
             </span>
             <span className="px-1.5 py-0.5 rounded bg-[#161C2C] border border-[#253047] text-[10px] font-mono-tabular font-semibold text-blue-300 shrink-0">
               {timeframe}
+            </span>
+            <span
+              className="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/35 text-[10px] font-mono-tabular font-semibold text-emerald-300 whitespace-nowrap shrink-0"
+              title={
+                lang === 'ms'
+                  ? 'Rekod Profit pada +5 pip atau Loss pada -5 pip (mengambil kira spread, sekali bagi setiap isyarat)'
+                  : 'Records Profit at +5 pips or Loss at -5 pips (spread-adjusted, once per signal)'
+              }
+            >
+              Min ±5 pip
             </span>
             <span
               className={`px-1.5 py-0.5 rounded border text-[10px] font-mono-tabular font-semibold whitespace-nowrap shrink-0 ${
@@ -645,14 +656,16 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
             {lastOutcomeSummary && (
               <div
                 className={`flex items-start gap-1.5 px-2 py-1 rounded border text-[10px] leading-snug ${
-                  trackedSignal?.invalidationCode === 'TP_HIT'
+                  trackedSignal?.invalidationCode === 'TP_HIT' ||
+                  trackedSignal?.invalidationCode === 'MIN_5_PROFIT'
                     ? 'bg-[#22c55e]/10 border-[#22c55e]/35 text-[#22c55e]'
                     : trackedSignal?.status === 'INVALIDATED'
                     ? 'bg-rose-500/10 border-rose-500/35 text-rose-300'
                     : 'bg-[#161C2C]/80 border-[#253047] text-slate-400'
                 }`}
               >
-                {trackedSignal?.invalidationCode === 'TP_HIT' ? (
+                {trackedSignal?.invalidationCode === 'TP_HIT' ||
+                trackedSignal?.invalidationCode === 'MIN_5_PROFIT' ? (
                   <ShieldCheck className="w-3 h-3 shrink-0 mt-0.5" />
                 ) : trackedSignal?.status === 'INVALIDATED' ? (
                   <ShieldX className="w-3 h-3 shrink-0 mt-0.5" />

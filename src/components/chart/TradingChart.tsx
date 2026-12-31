@@ -715,8 +715,9 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       return;
     }
 
-    const bidPrice = latestCandle.close;
-    const askPrice = bidPrice + validSpread * meta.pipSize;
+    const halfSpread = (validSpread * meta.pipSize) / 2;
+    const bidPrice = latestCandle.close - halfSpread;
+    const askPrice = latestCandle.close + halfSpread;
     const lineColor = 'rgba(255, 255, 255, 0.78)';
 
     if (!spreadPriceLinesRef.current.bid) {

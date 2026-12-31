@@ -490,7 +490,9 @@ export type SignalInvalidationCode =
   | 'TP_HIT'
   | 'SL_BREACH'
   | 'CONFLUENCE_DROP'
-  | 'ABNORMAL_SPIKE';
+  | 'ABNORMAL_SPIKE'
+  | 'MIN_5_PROFIT'
+  | 'MIN_5_LOSS';
 
 export interface TrackedSignalState {
   signalId: string | null;
@@ -525,6 +527,7 @@ export interface SignalOutcomeRecord {
   tp: number;
   sl: number;
   result: SignalOutcomeResult;
+  reason?: string;
   timestamp: number;
 }
 

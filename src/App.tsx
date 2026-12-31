@@ -29,6 +29,7 @@ import {
   DrawingToolType,
   Language,
   MarketQuote,
+  SignalInvalidationCode,
   SignalOutcomeHistoryByTf,
   SignalOutcomeRecord,
   SignalSelectionConfig,
@@ -331,6 +332,7 @@ export default function App() {
   const [signalOutcomes, setSignalOutcomes] = useState<SignalOutcomeHistoryByTf>(() =>
     readSignalOutcomesStorage()
   );
+  const signalOutcomesRef = useRef<SignalOutcomeHistoryByTf>(signalOutcomes);
   const [lossCooldowns, setLossCooldowns] = useState<Record<string, number>>(() =>
     readLossCooldownsStorage()
   );
@@ -555,12 +557,40 @@ export default function App() {
   }, [lang]);
 
   const handleResetTimeframeOutcomes = useCallback((tf: string) => {
-    setSignalOutcomes((prev) => {
-      if (!prev[tf]?.length) return prev;
+    const prev = signalOutcomesRef.current;
+    if (prev[tf]?.length) {
       const next = { ...prev };
       delete next[tf];
-      return next;
-    });
+      signalOutcomesRef.current = next;
+      try {
+        window.localStorage.setItem(STORAGE_SIGNAL_OUTCOMES_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      setSignalOutcomes(next);
+    }
+
+    // Clear any active post-LOSS cooldown for this timeframe so UI never shows cooldown with 0 LOSS
+    const prevCooldowns = lossCooldownsRef.current;
+    const tfSuffix = `|${tf}`;
+    let cooldownChanged = false;
+    const nextCooldowns: Record<string, number> = {};
+    for (const [k, v] of Object.entries(prevCooldowns)) {
+      if (k.endsWith(tfSuffix)) {
+        cooldownChanged = true;
+      } else {
+        nextCooldowns[k] = v;
+      }
+    }
+    if (cooldownChanged) {
+      lossCooldownsRef.current = nextCooldowns;
+      setLossCooldowns(nextCooldowns);
+      try {
+        window.localStorage.setItem(STORAGE_LOSS_COOLDOWNS_KEY, JSON.stringify(nextCooldowns));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
   }, []);
 
   // Load drawings for active symbol + timeframe
@@ -855,7 +885,7 @@ export default function App() {
       setTrackedSignal(next);
     };
 
-    const setLossCooldownForFeed = (feedKey: string, expiresAtMs: number) => {
+    const startCooldown = (feedKey: string, expiresAtMs: number) => {
       const now = Date.now();
       const next: Record<string, number> = {};
       for (const [k, v] of Object.entries(lossCooldownsRef.current)) {
@@ -871,11 +901,97 @@ export default function App() {
       }
     };
 
-    const recordOutcomeOnce = (record: SignalOutcomeRecord, logMessage: string, meta?: Record<string, unknown>) => {
-      if (recordedSignalIdsRef.current.has(record.id)) return;
-      recordedSignalIdsRef.current.add(record.id);
-      setSignalOutcomes((hist) => appendSignalOutcomeFifo(hist, record));
-      console.info('[CartaFX Isyarat]', logMessage, meta ?? record);
+    /**
+     * Unified atomic outcome resolver (single source of truth).
+     * Strictly enforces:
+     * 1. Check hasRecordedOutcome (and dedup ID set) -> return immediately if already recorded.
+     * 2. Set hasRecordedOutcome = true.
+     * 3. Push record into rolling FIFO history & persist synchronously to localStorage.
+     * 4. Immediately call setSignalOutcomes(nextHistory) so the %PL table re-renders on the same frame.
+     * 5. ONLY if outcome === 'LOSS', start the post-LOSS cooldown timer.
+     * 6. Clear the active signal back to NEUTRAL / MENUNGGU ISYARAT BARU.
+     */
+    const resolveActiveSignal = (
+      prevSignal: TrackedSignalState,
+      outcome: 'PROFIT' | 'LOSS',
+      reasonMs: string,
+      reasonEn: string,
+      invalidationCode: SignalInvalidationCode,
+      exitPrice: number,
+      candleTimeToBlock: number
+    ): boolean => {
+      if (!prevSignal.direction) return false;
+      const sigId =
+        prevSignal.signalId || `${symbol}_${timeframe}_${prevSignal.signalTimestamp ?? nowMs}`;
+
+      // 1. Strict double-count guard
+      if (prevSignal.hasRecordedOutcome || recordedSignalIdsRef.current.has(sigId)) {
+        return false;
+      }
+
+      // 2. Mark recorded immediately
+      prevSignal.hasRecordedOutcome = true;
+      recordedSignalIdsRef.current.add(sigId);
+
+      // 3. Synchronously append FIFO record & write to localStorage
+      const record: SignalOutcomeRecord = {
+        id: sigId,
+        pair: symbol,
+        timeframe,
+        direction: prevSignal.direction,
+        entry: prevSignal.entryPrice ?? exitPrice,
+        tp: prevSignal.tpPrice ?? exitPrice,
+        sl: prevSignal.slPrice ?? exitPrice,
+        result: outcome,
+        reason: reasonMs,
+        timestamp: nowMs,
+      };
+      const nextHistory = appendSignalOutcomeFifo(signalOutcomesRef.current, record);
+      signalOutcomesRef.current = nextHistory;
+      try {
+        window.localStorage.setItem(STORAGE_SIGNAL_OUTCOMES_KEY, JSON.stringify(nextHistory));
+      } catch {
+        // Ignore storage quota errors
+      }
+
+      // 4. Immediately update React state from the updated FIFO history
+      setSignalOutcomes(nextHistory);
+      console.info('[CartaFX Isyarat]', reasonMs, {
+        id: sigId,
+        pair: symbol,
+        timeframe,
+        direction: prevSignal.direction,
+        result: outcome,
+        reason: reasonMs,
+        code: invalidationCode,
+      });
+
+      // 5. ONLY if outcome === 'LOSS' (after LOSS was just incremented above), start cooldown
+      if (outcome === 'LOSS') {
+        const cooldownMs = getLossCooldownDurationMs(timeframe);
+        startCooldown(currentFeedKey, nowMs + cooldownMs);
+      }
+
+      // 6. Clear active signal back to NEUTRAL / MENUNGGU ISYARAT BARU
+      blockedCandleTimeRef.current = candleTimeToBlock;
+      updateTrackedSignal({
+        ...prevSignal,
+        status: outcome === 'LOSS' ? 'INVALIDATED' : 'EXPIRED',
+        direction: null,
+        tpPrice: null,
+        slPrice: null,
+        tpPips: null,
+        slPips: null,
+        isLateChasing: false,
+        progressToTpPct: outcome === 'PROFIT' ? 100 : 0,
+        invalidationCode,
+        invalidationReasonMs: reasonMs,
+        invalidationReasonEn: reasonEn,
+        hasRecordedOutcome: true,
+        updatedAt: nowMs,
+      });
+
+      return true;
     };
 
     // Switching symbol, timeframe, or selection clears the displayed active signal
@@ -931,9 +1047,9 @@ export default function App() {
     }
 
     const pipSize = getSymbolMeta(symbol).pipSize;
-    const spreadPrice = spreadPips > 0 ? spreadPips * pipSize : 0;
-    const liveBid = lastCandle.close;
-    const liveAsk = lastCandle.close + spreadPrice;
+    const halfSpread = spreadPips > 0 ? (spreadPips * pipSize) / 2 : 0;
+    const liveBid = lastCandle.close - halfSpread;
+    const liveAsk = lastCandle.close + halfSpread;
     const atrPrice =
       confluenceResult.atrPips !== null && Number.isFinite(confluenceResult.atrPips)
         ? confluenceResult.atrPips * pipSize
@@ -941,59 +1057,49 @@ export default function App() {
     const validityDurationMs = getSignalValidityDurationMs(timeframe);
     const prev = trackedSignalRef.current;
 
-    // Case 1: Active signal -> check TP hit, 75% expiry, & Early Invalidation Guard
+    // Case 1: Active signal -> check TP, SL, 75% expiry, Early Invalidation Guard, & Min ±5 pip
     if (prev && prev.status === 'ACTIVE' && prev.direction && prev.expiresAt !== null) {
-      // Strict broker spread accounting: BUY closes at Bid; SELL closes at Ask.
+      // Strict broker spread accounting: BUY closes at Bid (liveBid); SELL closes at Ask (liveAsk).
       const exitPrice = prev.direction === 'BUY' ? liveBid : liveAsk;
+      const elapsedSec = Math.max(0, Math.round((nowMs - (prev.signalTimestamp ?? nowMs)) / 1000));
+      const elapsedLabel = formatElapsedDuration(elapsedSec);
 
-      // 1a. Automatic PROFIT tracking: closing side hits suggested TP before expiring
-      if (prev.tpPrice !== null && prev.slPrice !== null && prev.entryPrice !== null) {
-        const tpHit = prev.direction === 'BUY' ? exitPrice >= prev.tpPrice : exitPrice <= prev.tpPrice;
+      // 1a. Continuous live TP hit check (BUY: liveBid >= tpPrice; SELL: liveAsk <= tpPrice)
+      if (prev.tpPrice !== null) {
+        const tpHit = prev.direction === 'BUY' ? liveBid >= prev.tpPrice : liveAsk <= prev.tpPrice;
         if (tpHit) {
-          const sigId = prev.signalId || `${symbol}_${timeframe}_${prev.signalTimestamp ?? nowMs}`;
-          const elapsedSec = Math.max(0, Math.round((nowMs - (prev.signalTimestamp ?? nowMs)) / 1000));
-          const elapsedLabel = formatElapsedDuration(elapsedSec);
-          const profitReasonMs = `PROFIT: Sasaran TP dicapai selepas ${elapsedLabel}`;
-          const profitReasonEn = `PROFIT: Target TP reached after ${elapsedLabel}`;
-          if (!prev.hasRecordedOutcome) {
-            recordOutcomeOnce(
-              {
-                id: sigId,
-                pair: symbol,
-                timeframe,
-                direction: prev.direction,
-                entry: prev.entryPrice,
-                tp: prev.tpPrice,
-                sl: prev.slPrice,
-                result: 'PROFIT',
-                timestamp: nowMs,
-              },
-              profitReasonMs,
-              { id: sigId, pair: symbol, timeframe, direction: prev.direction, elapsedSec }
-            );
-          }
-          blockedCandleTimeRef.current = lastCandle.time;
-          updateTrackedSignal({
-            ...prev,
-            status: 'EXPIRED',
-            direction: null,
-            tpPrice: null,
-            slPrice: null,
-            tpPips: null,
-            slPips: null,
-            isLateChasing: false,
-            progressToTpPct: 100,
-            invalidationCode: 'TP_HIT',
-            invalidationReasonMs: profitReasonMs,
-            invalidationReasonEn: profitReasonEn,
-            hasRecordedOutcome: true,
-            updatedAt: nowMs,
-          });
+          resolveActiveSignal(
+            prev,
+            'PROFIT',
+            `PROFIT: Cadangan TP terkena selepas ${elapsedLabel}`,
+            `PROFIT: Target TP hit after ${elapsedLabel}`,
+            'TP_HIT',
+            exitPrice,
+            lastCandle.time
+          );
           return;
         }
       }
 
-      // 1b. Strict 75% expiry (NOT counted as Profit/Loss)
+      // 1b. Continuous live SL hit check (BUY: liveBid <= slPrice; SELL: liveAsk >= slPrice)
+      // Checked directly BEFORE Min ±5 pip so legitimate SL breaches ALWAYS resolve as LOSS.
+      if (prev.slPrice !== null) {
+        const slHit = prev.direction === 'BUY' ? liveBid <= prev.slPrice : liveAsk >= prev.slPrice;
+        if (slHit) {
+          resolveActiveSignal(
+            prev,
+            'LOSS',
+            `LOSS: Cadangan SL terkena selepas ${elapsedLabel}`,
+            `LOSS: Stop Loss hit after ${elapsedLabel}`,
+            'SL_BREACH',
+            exitPrice,
+            lastCandle.time
+          );
+          return;
+        }
+      }
+
+      // 1c. Strict 75% expiry (NOT counted as Profit/Loss, NO cooldown)
       if (nowMs >= prev.expiresAt) {
         blockedCandleTimeRef.current = prev.candleTime ?? lastCandle.time;
         updateTrackedSignal({
@@ -1014,10 +1120,7 @@ export default function App() {
         return;
       }
 
-      // 1c. Early invalidation guard:
-      // - SL breach (spread-adjusted) & abnormal opposite ATR spike (> 1.5x ATR) run live.
-      // - Confluence drop checks ONLY on a confirmed candle close (no 10-15s intrabar flickers!).
-      // - ANY cancellation MUST synchronously record 1 LOSS and start the timeframe cooldown lock.
+      // 1d. Early invalidation guard (abnormal opposite ATR spike live; confluence drop on candle close)
       const guard = evaluateSignalGuardCheck({
         direction: prev.direction,
         entryPrice: prev.entryPrice ?? exitPrice,
@@ -1032,50 +1135,52 @@ export default function App() {
       });
 
       if (guard.invalidated) {
-        const sigId = prev.signalId || `${symbol}_${timeframe}_${prev.signalTimestamp ?? nowMs}`;
-        const elapsedSec = Math.max(0, Math.round((nowMs - (prev.signalTimestamp ?? nowMs)) / 1000));
-        const elapsedLabel = formatElapsedDuration(elapsedSec);
-        const reasonMs = `LOSS: Dibatalkan selepas ${elapsedLabel} — ${guard.shortReasonMs ?? 'Isyarat dibatalkan'}`;
-        const reasonEn = `LOSS: Cancelled after ${elapsedLabel} — ${guard.shortReasonEn ?? 'Signal cancelled'}`;
+        resolveActiveSignal(
+          prev,
+          'LOSS',
+          `LOSS: Dibatalkan selepas ${elapsedLabel} — ${guard.shortReasonMs ?? 'Isyarat dibatalkan'}`,
+          `LOSS: Cancelled after ${elapsedLabel} — ${guard.shortReasonEn ?? 'Signal cancelled'}`,
+          guard.code ?? 'CONFLUENCE_DROP',
+          exitPrice,
+          lastCandle.time
+        );
+        return;
+      }
 
-        if (!prev.hasRecordedOutcome) {
-          recordOutcomeOnce(
-            {
-              id: sigId,
-              pair: symbol,
-              timeframe,
-              direction: prev.direction,
-              entry: prev.entryPrice ?? exitPrice,
-              tp: prev.tpPrice ?? exitPrice,
-              sl: prev.slPrice ?? exitPrice,
-              result: 'LOSS',
-              timestamp: nowMs,
-            },
-            reasonMs,
-            { id: sigId, pair: symbol, timeframe, direction: prev.direction, elapsedSec, code: guard.code }
+      // 1e. Min ±5 pip live outcome resolution (spread-adjusted, routed through resolveActiveSignal
+      // so every signal is recorded ONCE, cleared atomically, and cooldown only fires on recorded LOSS).
+      if (prev.entryPrice !== null && pipSize > 0) {
+        const MIN_OUTCOME_PIPS = 5;
+        const signedMovePips =
+          prev.direction === 'BUY'
+            ? (liveBid - prev.entryPrice) / pipSize
+            : (prev.entryPrice - liveAsk) / pipSize;
+
+        if (signedMovePips >= MIN_OUTCOME_PIPS) {
+          resolveActiveSignal(
+            prev,
+            'PROFIT',
+            `PROFIT: Capai +${signedMovePips.toFixed(1)} pip (Min +5 pip) selepas ${elapsedLabel}`,
+            `PROFIT: Reached +${signedMovePips.toFixed(1)} pips (Min +5 pips) after ${elapsedLabel}`,
+            'MIN_5_PROFIT',
+            exitPrice,
+            lastCandle.time
           );
+          return;
         }
 
-        const cooldownMs = getLossCooldownDurationMs(timeframe);
-        setLossCooldownForFeed(currentFeedKey, nowMs + cooldownMs);
-        blockedCandleTimeRef.current = lastCandle.time;
-        updateTrackedSignal({
-          ...prev,
-          status: 'INVALIDATED',
-          direction: null,
-          tpPrice: null,
-          slPrice: null,
-          tpPips: null,
-          slPips: null,
-          isLateChasing: false,
-          progressToTpPct: 0,
-          invalidationCode: guard.code,
-          invalidationReasonMs: reasonMs,
-          invalidationReasonEn: reasonEn,
-          hasRecordedOutcome: true,
-          updatedAt: nowMs,
-        });
-        return;
+        if (signedMovePips <= -MIN_OUTCOME_PIPS) {
+          resolveActiveSignal(
+            prev,
+            'LOSS',
+            `LOSS: Bergerak ${signedMovePips.toFixed(1)} pip (Min -5 pip) selepas ${elapsedLabel}`,
+            `LOSS: Moved ${signedMovePips.toFixed(1)} pips (Min -5 pips) after ${elapsedLabel}`,
+            'MIN_5_LOSS',
+            exitPrice,
+            lastCandle.time
+          );
+          return;
+        }
       }
 
       if (
@@ -1749,14 +1854,17 @@ export default function App() {
                       <span className="text-slate-400 hidden sm:inline">
                         {t.bid}:{' '}
                         <span className="text-slate-200">
-                          {(activeQuote.bid ?? activeQuote.price).toFixed(meta.decimals)}
+                          {(spreadPips > 0
+                            ? activeQuote.price - (spreadPips * meta.pipSize) / 2
+                            : activeQuote.bid ?? activeQuote.price
+                          ).toFixed(meta.decimals)}
                         </span>
                       </span>
                       <span className="text-slate-400 hidden sm:inline">
                         {t.ask}:{' '}
                         <span className="text-slate-200">
                           {(spreadPips > 0
-                            ? activeQuote.price + spreadPips * meta.pipSize
+                            ? activeQuote.price + (spreadPips * meta.pipSize) / 2
                             : activeQuote.ask ?? activeQuote.price
                           ).toFixed(meta.decimals)}
                         </span>

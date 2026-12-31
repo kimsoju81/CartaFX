@@ -73,6 +73,7 @@ export const SpreadSelectorModal: React.FC<SpreadSelectorModalProps> = ({
         <div className="flex-1 overflow-y-auto terminal-scroll divide-y divide-[#1E2638]/60 pb-3">
           {SPREAD_OPTIONS_PIPS.map((val) => {
             const isActive = Math.abs(activeSpreadPips - val) < 1e-9;
+            const halfPipText = String(Number((val / 2).toFixed(4)));
             const spreadPrice = val * meta.pipSize;
             const priceDigits = Math.min(6, meta.decimals + 1);
 
@@ -111,7 +112,9 @@ export const SpreadSelectorModal: React.FC<SpreadSelectorModalProps> = ({
                     <div className="text-[11px] text-slate-400">
                       {val === 0
                         ? t.spreadOffDesc
-                        : `Ask (Buy) = Bid (Sell) + ${val} pip`}
+                        : lang === 'ms'
+                        ? `Bid -${halfPipText} | Ask +${halfPipText} (Jumlah: ${val} pip)`
+                        : `Bid -${halfPipText} | Ask +${halfPipText} (Total: ${val} pip)`}
                     </div>
                   </div>
                 </div>
