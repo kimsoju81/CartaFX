@@ -62,12 +62,14 @@ import {
   DEFAULT_SIGNAL_SELECTION,
   SCB_SIGNAL_OPTIONS,
   appendSignalOutcomeFifo,
+  doesDirectionQualifyForMode,
   evaluateConfluenceSignals,
   evaluateNewsGuard,
   evaluateSignalGuardCheck,
   formatElapsedDuration,
   getLossCooldownDurationMs,
   getSignalValidityDurationMs,
+  getTimeframeDurationMs,
 } from './indicators/signals/confluenceEngine';
 import {
   CustomIndicatorPlugin,
@@ -347,6 +349,7 @@ export default function App() {
   const prevTradingModeRef = useRef<SignalTradingMode>(tradingMode);
   const blockedCandleTimeRef = useRef<number | null>(null);
   const lastObservedClosedCandleTimeRef = useRef<number | null>(null);
+  const initialEvalCandleKeyRef = useRef<string>('');
   const prevSignalContextRef = useRef<string>('');
   const recordedSignalIdsRef = useRef<Set<string>>(new Set());
 
@@ -882,6 +885,7 @@ export default function App() {
       prevTradingModeRef.current = tradingMode;
       blockedCandleTimeRef.current = null;
       lastObservedClosedCandleTimeRef.current = null;
+      initialEvalCandleKeyRef.current = '';
       updateTrackedSignal(null);
       return;
     }
@@ -890,15 +894,17 @@ export default function App() {
     // if agreement count no longer meets the new threshold, revert cleanly to NEUTRAL (NOT counted as LOSS).
     if (prevTradingModeRef.current !== tradingMode) {
       prevTradingModeRef.current = tradingMode;
+      initialEvalCandleKeyRef.current = '';
       const activePrev = trackedSignalRef.current;
       if (activePrev && activePrev.status === 'ACTIVE' && activePrev.direction) {
         const stillQualifies =
           confluenceResult.isValidSelection &&
-          (activePrev.direction === 'BUY'
-            ? confluenceResult.buyCount >= confluenceResult.requiredAgreeCount &&
-              confluenceResult.sellCount === 0
-            : confluenceResult.sellCount >= confluenceResult.requiredAgreeCount &&
-              confluenceResult.buyCount === 0);
+          doesDirectionQualifyForMode(
+            activePrev.direction,
+            confluenceResult.buyCount,
+            confluenceResult.sellCount,
+            tradingMode
+          );
         if (!stillQualifies) {
           updateTrackedSignal(null);
           return;
@@ -1021,6 +1027,7 @@ export default function App() {
         confluenceResult,
         currentCandle: lastCandle,
         atrPrice,
+        tradingMode,
         checkConfluence: isFreshCandleClose,
       });
 
@@ -1085,9 +1092,23 @@ export default function App() {
       return;
     }
 
-    // Case 2: No active signal -> evaluate & trigger ONLY at candle close,
-    // after any post-LOSS cooldown lock expires (1m/5m = 2 candles, 15m+ = 1 candle).
-    if (!isFreshCandleClose) {
+    // Case 2: No active signal -> evaluate & trigger at fresh candle close, OR once on initial load /
+    // Trading Mode switch if the latest confirmed closed candle is still within its first 50% window.
+    const tfMs = getTimeframeDurationMs(timeframe);
+    const candleStartMs = lastCandle.time * 1000;
+    const elapsedInCandleMs = nowMs - candleStartMs;
+    const evalKey = `${signalContextKey}|${tradingMode}|${closedCandle.time}`;
+    const isFreshInitialWindow =
+      initialEvalCandleKeyRef.current !== evalKey &&
+      blockedCandleTimeRef.current !== closedCandle.time &&
+      elapsedInCandleMs >= -5_000 &&
+      elapsedInCandleMs < tfMs * 0.5;
+
+    if (initialEvalCandleKeyRef.current !== evalKey) {
+      initialEvalCandleKeyRef.current = evalKey;
+    }
+
+    if (!isFreshCandleClose && !isFreshInitialWindow) {
       return;
     }
 
@@ -1114,7 +1135,13 @@ export default function App() {
     }
 
     blockedCandleTimeRef.current = null;
-    const triggeredAt = nowMs;
+    const triggeredAt =
+      isFreshCandleClose || elapsedInCandleMs < 0 ? nowMs : candleStartMs;
+    const expiresAt = triggeredAt + validityDurationMs;
+    if (nowMs >= expiresAt) {
+      return;
+    }
+
     const signalId = `${symbol}_${timeframe}_${closedCandle.time}_${triggeredAt}`;
     updateTrackedSignal({
       signalId,
@@ -1126,7 +1153,7 @@ export default function App() {
       tpPips: confluenceResult.tpPips,
       slPips: confluenceResult.slPips,
       signalTimestamp: triggeredAt,
-      expiresAt: triggeredAt + validityDurationMs,
+      expiresAt,
       durationMs: validityDurationMs,
       candleTime: closedCandle.time,
       isLateChasing: false,
@@ -1135,7 +1162,7 @@ export default function App() {
       invalidationReasonMs: null,
       invalidationReasonEn: null,
       hasRecordedOutcome: false,
-      updatedAt: triggeredAt,
+      updatedAt: nowMs,
     });
   }, [
     signalContextKey,
@@ -1152,6 +1179,14 @@ export default function App() {
 
   const lossCooldownRemainingMs = Math.max(0, (lossCooldowns[currentFeedKey] ?? 0) - nowMs);
   const isLossCooldownActive = lossCooldownRemainingMs > 0;
+
+  const nextCandleCloseRemainingMs = useMemo(() => {
+    if (!hasFreshCandles || candles.length === 0) return null;
+    const lastCandle = candles[candles.length - 1];
+    if (!lastCandle) return null;
+    const closeAtMs = lastCandle.time * 1000 + getTimeframeDurationMs(timeframe);
+    return Math.max(0, closeAtMs - nowMs);
+  }, [hasFreshCandles, candles, timeframe, nowMs]);
 
   const activeSignalDirection: 'BUY' | 'SELL' | null =
     trackedSignal?.status === 'ACTIVE' &&
@@ -1894,6 +1929,7 @@ export default function App() {
                   onChangeTradingMode={setTradingMode}
                   isLossCooldownActive={isLossCooldownActive}
                   lossCooldownRemainingMs={lossCooldownRemainingMs}
+                  nextCandleCloseRemainingMs={nextCandleCloseRemainingMs}
                   spreadPips={spreadPips}
                 />
               </div>

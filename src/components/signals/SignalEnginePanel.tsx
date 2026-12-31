@@ -54,6 +54,7 @@ interface SignalEnginePanelProps {
   onChangeTradingMode: (next: SignalTradingMode) => void;
   isLossCooldownActive?: boolean;
   lossCooldownRemainingMs?: number;
+  nextCandleCloseRemainingMs?: number | null;
   spreadPips?: number;
 }
 
@@ -83,6 +84,7 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
   onChangeTradingMode,
   isLossCooldownActive = false,
   lossCooldownRemainingMs = 0,
+  nextCandleCloseRemainingMs = null,
   spreadPips = 0,
 }) => {
   const t = getTranslations(lang);
@@ -196,37 +198,94 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
 
   const cooldownActive = isLossCooldownActive || lossCooldownRemainingMs > 0;
   const cooldownCountdownText = formatValidityCountdown(lossCooldownRemainingMs);
+  const candleCloseCountdownText =
+    nextCandleCloseRemainingMs !== null && nextCandleCloseRemainingMs > 0
+      ? formatValidityCountdown(nextCandleCloseRemainingMs)
+      : null;
 
-  const validityStatusText = isSignalActive
-    ? t.signalStatusActive
-    : trackedSignal?.status === 'INVALIDATED'
-    ? (lang === 'ms' ? trackedSignal.invalidationReasonMs : trackedSignal.invalidationReasonEn) ||
-      t.signalCancelledConfluence
-    : cooldownActive
-    ? lang === 'ms'
-      ? 'Isyarat baharu dikunci sementara selepas LOSS'
-      : 'New signals temporarily locked after LOSS'
-    : result.filterReasonCode === 'LOW_RR'
-    ? (lang === 'ms' ? result.filterReasonMs : result.filterReasonEn) ||
-      'Ditapis: Nisbah R:R rendah'
-    : trackedSignal?.status === 'EXPIRED'
-    ? (lang === 'ms' ? trackedSignal.invalidationReasonMs : trackedSignal.invalidationReasonEn) ||
-      t.signalStatusExpired
-    : result.filterReasonCode && result.isValidSelection
-    ? (lang === 'ms' ? result.filterReasonMs : result.filterReasonEn) || t.signalStatusIdle
-    : t.signalStatusIdle;
+  // Live real-time diagnostic reason whenever waiting so "Arah Isyarat" is NEVER silently stuck
+  const waitingDiagnostic = (() => {
+    if (isSignalActive) {
+      return { text: t.signalStatusActive, tone: 'text-emerald-300', kind: 'active' as const };
+    }
+    if (!hasCandles) {
+      return {
+        text: lang === 'ms' ? 'Menunggu suapan data carta...' : 'Waiting for chart data...',
+        tone: 'text-slate-400',
+        kind: 'idle' as const,
+      };
+    }
+    if (!result.isValidSelection) {
+      return {
+        text:
+          (lang === 'ms' ? result.validationErrorMs : result.validationErrorEn) ||
+          t.validationIncompleteMsg,
+        tone: 'text-rose-300',
+        kind: 'blocked' as const,
+      };
+    }
+    if (cooldownActive) {
+      return {
+        text:
+          lang === 'ms'
+            ? `Cooldown aktif: ${cooldownCountdownText}`
+            : `Cooldown active: ${cooldownCountdownText}`,
+        tone: 'text-amber-300',
+        kind: 'cooldown' as const,
+      };
+    }
+    if (result.filterReasonCode) {
+      const reason = lang === 'ms' ? result.filterReasonMs : result.filterReasonEn;
+      return {
+        text: reason || t.signalStatusIdle,
+        tone:
+          result.filterReasonCode === 'LOW_RR' || result.filterReasonCode === 'OPPOSING_VOTE'
+            ? 'text-amber-300'
+            : 'text-slate-300',
+        kind: 'filtered' as const,
+      };
+    }
+    if (result.direction === 'BUY' || result.direction === 'SELL') {
+      const dirReadyMs = `${result.direction} siap`;
+      const dirReadyEn = `${result.direction} ready`;
+      return {
+        text:
+          lang === 'ms'
+            ? candleCloseCountdownText
+              ? `Menunggu lilin tutup (${candleCloseCountdownText} · ${dirReadyMs})`
+              : `Menunggu lilin tutup (${dirReadyMs})`
+            : candleCloseCountdownText
+            ? `Waiting for candle close (${candleCloseCountdownText} · ${dirReadyEn})`
+            : `Waiting for candle close (${dirReadyEn})`,
+        tone: 'text-blue-300',
+        kind: 'waiting_close' as const,
+      };
+    }
+    return {
+      text:
+        lang === 'ms'
+          ? candleCloseCountdownText
+            ? `Menunggu lilin tutup (${candleCloseCountdownText})`
+            : 'Menunggu lilin tutup'
+          : candleCloseCountdownText
+          ? `Waiting for candle close (${candleCloseCountdownText})`
+          : 'Waiting for candle close',
+      tone: 'text-slate-300',
+      kind: 'waiting_close' as const,
+    };
+  })();
 
-  const validityStatusTone = isSignalActive
-    ? 'text-emerald-300'
-    : trackedSignal?.invalidationCode === 'TP_HIT'
-    ? 'text-[#22c55e]'
-    : trackedSignal?.status === 'INVALIDATED'
-    ? 'text-rose-300'
-    : result.filterReasonCode === 'LOW_RR' || cooldownActive
-    ? 'text-amber-300'
-    : trackedSignal?.status === 'EXPIRED'
-    ? 'text-amber-300'
-    : 'text-slate-400';
+  const validityStatusText = waitingDiagnostic.text;
+  const validityStatusTone = waitingDiagnostic.tone;
+
+  const lastOutcomeSummary =
+    !isSignalActive &&
+    trackedSignal &&
+    (trackedSignal.status === 'INVALIDATED' ||
+      trackedSignal.invalidationCode === 'TP_HIT' ||
+      trackedSignal.status === 'EXPIRED')
+      ? (lang === 'ms' ? trackedSignal.invalidationReasonMs : trackedSignal.invalidationReasonEn)
+      : null;
 
   const plBadgeClass =
     accuracy.tone === 'green'
@@ -562,22 +621,47 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
               />
             </div>
 
-            {/* Status Kesahihan Log Line */}
+            {/* Live Diagnostic / Validity Status Line */}
             <div className="flex items-start gap-1.5 text-[11px] leading-snug pt-0.5">
-              {isSignalActive || trackedSignal?.invalidationCode === 'TP_HIT' ? (
+              {isSignalActive ? (
                 <ShieldCheck className="w-3.5 h-3.5 text-[#22c55e] shrink-0 mt-0.5" />
-              ) : trackedSignal?.status === 'INVALIDATED' ? (
+              ) : waitingDiagnostic.kind === 'blocked' ? (
                 <ShieldX className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
-              ) : trackedSignal?.status === 'EXPIRED' ? (
-                <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+              ) : waitingDiagnostic.kind === 'cooldown' ||
+                result.filterReasonCode === 'LOW_RR' ||
+                result.filterReasonCode === 'OPPOSING_VOTE' ? (
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+              ) : waitingDiagnostic.kind === 'waiting_close' ? (
+                <Clock className="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" />
               ) : (
-                <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
               )}
               <span className="min-w-0">
                 <span className="text-slate-400 font-medium">{t.signalValidityStatusLabel}: </span>
                 <span className={`font-semibold ${validityStatusTone}`}>{validityStatusText}</span>
               </span>
             </div>
+
+            {lastOutcomeSummary && (
+              <div
+                className={`flex items-start gap-1.5 px-2 py-1 rounded border text-[10px] leading-snug ${
+                  trackedSignal?.invalidationCode === 'TP_HIT'
+                    ? 'bg-[#22c55e]/10 border-[#22c55e]/35 text-[#22c55e]'
+                    : trackedSignal?.status === 'INVALIDATED'
+                    ? 'bg-rose-500/10 border-rose-500/35 text-rose-300'
+                    : 'bg-[#161C2C]/80 border-[#253047] text-slate-400'
+                }`}
+              >
+                {trackedSignal?.invalidationCode === 'TP_HIT' ? (
+                  <ShieldCheck className="w-3 h-3 shrink-0 mt-0.5" />
+                ) : trackedSignal?.status === 'INVALIDATED' ? (
+                  <ShieldX className="w-3 h-3 shrink-0 mt-0.5" />
+                ) : (
+                  <Clock className="w-3 h-3 shrink-0 mt-0.5" />
+                )}
+                <span className="min-w-0">{lastOutcomeSummary}</span>
+              </div>
+            )}
 
             {cooldownActive && !isSignalActive && (
               <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-amber-500/15 border border-amber-400/50 text-[11px] font-mono-tabular font-semibold text-amber-200">

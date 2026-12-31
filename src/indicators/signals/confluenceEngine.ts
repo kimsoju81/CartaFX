@@ -103,6 +103,8 @@ export interface TradingModeMeta {
   id: SignalTradingMode;
   label: string;
   minAgree: number;
+  minAgreeWithOpposing: number;
+  maxOpposing: number;
   thresholdExpr: string;
   descMs: string;
   descEn: string;
@@ -112,39 +114,41 @@ export const SIGNAL_TRADING_MODES: TradingModeMeta[] = [
   {
     id: 'scalper',
     label: 'Scalper',
-    minAgree: 4,
-    thresholdExpr: '>3 (≥4)',
-    descMs: 'Seimbang & lalai — perlu >3 (≥4) penunjuk setuju',
-    descEn: 'Balanced default — requires >3 (≥4) agreeing indicators',
+    minAgree: 3,
+    minAgreeWithOpposing: 4,
+    maxOpposing: 1,
+    thresholdExpr: '≥3',
+    descMs: 'Lalai — perlu ≥3 setuju (atau ≥4 jika ada 1 undi lawan)',
+    descEn: 'Default — needs ≥3 agreeing (or ≥4 with 1 opposing vote)',
   },
   {
     id: 'risky',
     label: 'Risky',
-    minAgree: 3,
-    thresholdExpr: '>2 (≥3)',
-    descMs: 'Lebih agresif — perlu >2 (≥3) penunjuk setuju',
-    descEn: 'More aggressive — requires >2 (≥3) agreeing indicators',
+    minAgree: 2,
+    minAgreeWithOpposing: 2,
+    maxOpposing: 1,
+    thresholdExpr: '≥2',
+    descMs: 'Agresif — perlu ≥2 setuju (benarkan maks 1 undi lawan)',
+    descEn: 'Aggressive — needs ≥2 agreeing (allows up to 1 opposing vote)',
   },
   {
     id: 'intraday',
     label: 'Intraday',
-    minAgree: 5,
-    thresholdExpr: '>4 (≥5)',
-    descMs: 'Ketat & konservatif — perlu >4 (≥5) penunjuk setuju',
-    descEn: 'Strict & conservative — requires >4 (≥5) agreeing indicators',
+    minAgree: 4,
+    minAgreeWithOpposing: 4,
+    maxOpposing: 1,
+    thresholdExpr: '≥4',
+    descMs: 'Ketat — perlu ≥4 setuju (benarkan maks 1 undi lawan)',
+    descEn: 'Strict — needs ≥4 agreeing (allows up to 1 opposing vote)',
   },
 ];
 
+export function getTradingModeMeta(mode: SignalTradingMode): TradingModeMeta {
+  return SIGNAL_TRADING_MODES.find((m) => m.id === mode) ?? SIGNAL_TRADING_MODES[0];
+}
+
 export function getRequiredAgreeCountForMode(mode: SignalTradingMode): number {
-  switch (mode) {
-    case 'risky':
-      return 3;
-    case 'intraday':
-      return 5;
-    case 'scalper':
-    default:
-      return 4;
-  }
+  return getTradingModeMeta(mode).minAgree;
 }
 
 export function getTradingModeRequirementLabel(
@@ -152,15 +156,129 @@ export function getTradingModeRequirementLabel(
   lang: 'ms' | 'en'
 ): string {
   const prefix = lang === 'ms' ? 'Perlu' : 'Need';
-  switch (mode) {
-    case 'risky':
-      return `${prefix} >2 (≥3)`;
-    case 'intraday':
-      return `${prefix} >4 (≥5)`;
-    case 'scalper':
-    default:
-      return `${prefix} >3 (≥4)`;
+  const meta = getTradingModeMeta(mode);
+  return `${prefix} ${meta.thresholdExpr}`;
+}
+
+export interface TradingModeConfluenceCheck {
+  direction: SignalVoteDirection;
+  agreeCount: number;
+  opposingCount: number;
+  effectiveRequired: number;
+  filterReasonCode: 'LOW_CONFLUENCE' | 'OPPOSING_VOTE' | null;
+  filterReasonMs: string | null;
+  filterReasonEn: string | null;
+}
+
+/**
+ * Evaluates BUY vs SELL votes using per-mode thresholds and opposing-vote allowances:
+ * - Risky: >= 2 agreeing, allows up to 1 opposing vote (agree > opposing)
+ * - Scalper (default): >= 3 agreeing with 0 opposing, OR >= 4 agreeing with 1 opposing (agree > opposing)
+ * - Intraday: >= 4 agreeing, allows up to 1 opposing vote (agree > opposing)
+ */
+export function evaluateTradingModeConfluence(
+  buyCount: number,
+  sellCount: number,
+  mode: SignalTradingMode
+): TradingModeConfluenceCheck {
+  const meta = getTradingModeMeta(mode);
+
+  if (buyCount === 0 && sellCount === 0) {
+    return {
+      direction: 'NEUTRAL',
+      agreeCount: 0,
+      opposingCount: 0,
+      effectiveRequired: meta.minAgree,
+      filterReasonCode: 'LOW_CONFLUENCE',
+      filterReasonMs: `Perlu ≥${meta.minAgree} setuju (sekarang: 0)`,
+      filterReasonEn: `Need ≥${meta.minAgree} agreeing (now: 0)`,
+    };
   }
+
+  if (buyCount === sellCount) {
+    return {
+      direction: 'NEUTRAL',
+      agreeCount: buyCount,
+      opposingCount: sellCount,
+      effectiveRequired: meta.minAgreeWithOpposing,
+      filterReasonCode: 'OPPOSING_VOTE',
+      filterReasonMs: `Undi seimbang (${buyCount} BELI vs ${sellCount} JUAL)`,
+      filterReasonEn: `Tied votes (${buyCount} BUY vs ${sellCount} SELL)`,
+    };
+  }
+
+  const candidateDir: 'BUY' | 'SELL' = buyCount > sellCount ? 'BUY' : 'SELL';
+  const agree = Math.max(buyCount, sellCount);
+  const oppose = Math.min(buyCount, sellCount);
+
+  if (oppose > meta.maxOpposing) {
+    return {
+      direction: 'NEUTRAL',
+      agreeCount: agree,
+      opposingCount: oppose,
+      effectiveRequired: meta.minAgreeWithOpposing,
+      filterReasonCode: 'OPPOSING_VOTE',
+      filterReasonMs: `Terdapat ${oppose} undi lawan (maks dibenarkan: ${meta.maxOpposing})`,
+      filterReasonEn: `${oppose} opposing votes (max allowed: ${meta.maxOpposing})`,
+    };
+  }
+
+  if (oppose === 1) {
+    const req = meta.minAgreeWithOpposing;
+    if (agree >= req && agree > oppose) {
+      return {
+        direction: candidateDir,
+        agreeCount: agree,
+        opposingCount: oppose,
+        effectiveRequired: req,
+        filterReasonCode: null,
+        filterReasonMs: null,
+        filterReasonEn: null,
+      };
+    }
+    return {
+      direction: 'NEUTRAL',
+      agreeCount: agree,
+      opposingCount: oppose,
+      effectiveRequired: req,
+      filterReasonCode: 'OPPOSING_VOTE',
+      filterReasonMs: `Terdapat 1 undi lawan (perlu ≥${req} setuju, sekarang: ${agree})`,
+      filterReasonEn: `1 opposing vote (need ≥${req} agreeing, now: ${agree})`,
+    };
+  }
+
+  // oppose === 0
+  if (agree >= meta.minAgree) {
+    return {
+      direction: candidateDir,
+      agreeCount: agree,
+      opposingCount: 0,
+      effectiveRequired: meta.minAgree,
+      filterReasonCode: null,
+      filterReasonMs: null,
+      filterReasonEn: null,
+    };
+  }
+
+  return {
+    direction: 'NEUTRAL',
+    agreeCount: agree,
+    opposingCount: 0,
+    effectiveRequired: meta.minAgree,
+    filterReasonCode: 'LOW_CONFLUENCE',
+    filterReasonMs: `Perlu ≥${meta.minAgree} setuju (sekarang: ${agree})`,
+    filterReasonEn: `Need ≥${meta.minAgree} agreeing (now: ${agree})`,
+  };
+}
+
+export function doesDirectionQualifyForMode(
+  direction: 'BUY' | 'SELL',
+  buyCount: number,
+  sellCount: number,
+  mode: SignalTradingMode
+): boolean {
+  const check = evaluateTradingModeConfluence(buyCount, sellCount, mode);
+  return check.direction === direction;
 }
 
 const CORE_OPT_MAP = new Map(CORE_SIGNAL_OPTIONS.map((o) => [o.id, o]));
@@ -995,36 +1113,22 @@ export function evaluateConfluenceSignals(params: {
   const totalSelected = votes.length;
 
   let direction: SignalVoteDirection = 'NEUTRAL';
-  let agreeCount = neutralCount;
+  let agreeCount = 0;
   let opposingCount = 0;
+  let effectiveRequiredAgreeCount = requiredAgreeCount;
   let filterReasonCode: 'LOW_RR' | 'LOW_CONFLUENCE' | 'OPPOSING_VOTE' | null = null;
   let filterReasonMs: string | null = null;
   let filterReasonEn: string | null = null;
 
   if (isValidSelection && totalSelected > 0) {
-    if (buyCount >= requiredAgreeCount && sellCount === 0) {
-      direction = 'BUY';
-      agreeCount = buyCount;
-      opposingCount = 0;
-    } else if (sellCount >= requiredAgreeCount && buyCount === 0) {
-      direction = 'SELL';
-      agreeCount = sellCount;
-      opposingCount = 0;
-    } else if (buyCount > 0 && sellCount > 0) {
-      direction = 'NEUTRAL';
-      agreeCount = Math.max(buyCount, sellCount);
-      opposingCount = Math.min(buyCount, sellCount);
-      filterReasonCode = 'OPPOSING_VOTE';
-      filterReasonMs = 'Ditapis: Terdapat undi penunjuk bertentangan';
-      filterReasonEn = 'Filtered: Opposing indicator votes detected';
-    } else if (buyCount > 0 || sellCount > 0) {
-      direction = 'NEUTRAL';
-      agreeCount = Math.max(buyCount, sellCount);
-      opposingCount = 0;
-      filterReasonCode = 'LOW_CONFLUENCE';
-      filterReasonMs = `Ditapis: Konsensus belum capai ${requiredAgreeCount}/${totalSelected} (${getTradingModeRequirementLabel(tradingMode, 'ms')})`;
-      filterReasonEn = `Filtered: Consensus below ${requiredAgreeCount}/${totalSelected} (${getTradingModeRequirementLabel(tradingMode, 'en')})`;
-    }
+    const modeEval = evaluateTradingModeConfluence(buyCount, sellCount, tradingMode);
+    direction = modeEval.direction;
+    agreeCount = modeEval.agreeCount;
+    opposingCount = modeEval.opposingCount;
+    effectiveRequiredAgreeCount = modeEval.effectiveRequired;
+    filterReasonCode = modeEval.filterReasonCode;
+    filterReasonMs = modeEval.filterReasonMs;
+    filterReasonEn = modeEval.filterReasonEn;
   }
 
   // Compute dynamic ATR / Pivot / Fib / SCB TP and SL
@@ -1110,8 +1214,8 @@ export function evaluateConfluenceSignals(params: {
       tpPrice = null;
       slPrice = null;
       filterReasonCode = 'LOW_RR';
-      filterReasonMs = 'Ditapis: Nisbah R:R rendah';
-      filterReasonEn = 'Filtered: Low R:R ratio';
+      filterReasonMs = `Nisbah R:R rendah (${rrRatio !== null ? `1:${rrRatio.toFixed(2)}` : '—'} < 1:1.50)`;
+      filterReasonEn = `Low R:R ratio (${rrRatio !== null ? `1:${rrRatio.toFixed(2)}` : '—'} < 1:1.50)`;
     } else {
       tpPips = candidateTpPips;
       slPips = candidateSlPips;
@@ -1150,7 +1254,7 @@ export function evaluateConfluenceSignals(params: {
     atrPips,
     votes,
     newsGuard,
-    requiredAgreeCount,
+    requiredAgreeCount: effectiveRequiredAgreeCount,
     opposingCount,
     rrRatio,
     filterReasonCode,
@@ -1170,12 +1274,16 @@ const TIMEFRAME_DURATION_MS: Record<string, number> = {
   '1W': 7 * 24 * 60 * 60_000,
 };
 
+export function getTimeframeDurationMs(timeframe: string): number {
+  return TIMEFRAME_DURATION_MS[timeframe] ?? 15 * 60_000;
+}
+
 /**
  * Strict Timeframe-Based Validity (75% Rule).
  * 1m=45s, 5m=3m45s, 15m=11m15s, 30m=22m30s, 1H=45m, 4H=3h, 1D=18h, 1W=126h (5d 6h).
  */
 export function getSignalValidityDurationMs(timeframe: string): number {
-  const tfMs = TIMEFRAME_DURATION_MS[timeframe] ?? 15 * 60_000;
+  const tfMs = getTimeframeDurationMs(timeframe);
   return Math.round(tfMs * 0.75);
 }
 
@@ -1249,6 +1357,7 @@ export function evaluateSignalGuardCheck(params: {
   confluenceResult: ConfluenceSignalResult;
   currentCandle: Candle | null;
   atrPrice: number | null;
+  tradingMode?: SignalTradingMode;
   checkConfluence?: boolean;
 }): SignalGuardCheckResult {
   const {
@@ -1260,6 +1369,7 @@ export function evaluateSignalGuardCheck(params: {
     confluenceResult,
     currentCandle,
     atrPrice,
+    tradingMode = 'scalper',
     checkConfluence = true,
   } = params;
 
@@ -1280,10 +1390,12 @@ export function evaluateSignalGuardCheck(params: {
 
   // 2. Confluence Drop / Direction Flip check (strictly gated on confirmed candle close)
   if (checkConfluence) {
-    const agreesWithActiveDirection =
-      direction === 'BUY'
-        ? confluenceResult.buyCount >= confluenceResult.requiredAgreeCount && confluenceResult.sellCount === 0
-        : confluenceResult.sellCount >= confluenceResult.requiredAgreeCount && confluenceResult.buyCount === 0;
+    const agreesWithActiveDirection = doesDirectionQualifyForMode(
+      direction,
+      confluenceResult.buyCount,
+      confluenceResult.sellCount,
+      tradingMode
+    );
     if (!confluenceResult.isValidSelection || !agreesWithActiveDirection) {
       return {
         invalidated: true,
