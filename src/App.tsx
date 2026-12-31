@@ -88,6 +88,14 @@ import { WatchlistPanel } from './components/watchlist/WatchlistPanel';
 import { PairSelectorModal } from './components/watchlist/PairSelectorModal';
 import { EconomicCalendarPanel } from './components/calendar/EconomicCalendarPanel';
 import { SignalEnginePanel } from './components/signals/SignalEnginePanel';
+import {
+  SignalSimulatorModal,
+  SimulatedPosition,
+  STARTING_BALANCE_USD,
+  computeSimulatedPnl,
+  formatSignedSimPips,
+  formatSignedSimUsd,
+} from './components/signals/SignalSimulatorModal';
 import { BukuScbPanel } from './components/book/BukuScbPanel';
 import { IndicatorsModal } from './components/indicators/IndicatorsModal';
 import { SettingsModal } from './components/settings/SettingsModal';
@@ -122,6 +130,41 @@ const STORAGE_LOSS_COOLDOWNS_KEY = 'cartafx_loss_cooldowns_v1';
 const STORAGE_TRADING_MODE_KEY = 'cartafx_trading_mode_v1';
 const STORAGE_DEVICE_ALERTS_KEY = 'cartafx_device_alerts_v1';
 const STORAGE_SPREAD_KEY = 'cartafx_spread_v1';
+const STORAGE_SIM_POSITION_KEY = 'cartafx_sim_position_v1';
+
+function readSimPositionStorage(): SimulatedPosition | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_SIM_POSITION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SimulatedPosition> | null;
+    if (!parsed || typeof parsed !== 'object' || parsed.isOpen !== true) return null;
+    if (!parsed.pair || !WATCHLIST_ITEMS.some((item) => item.id === parsed.pair)) return null;
+    if (parsed.direction !== 'BUY' && parsed.direction !== 'SELL') return null;
+    if (typeof parsed.entryPrice !== 'number' || !Number.isFinite(parsed.entryPrice)) return null;
+    if (typeof parsed.openedAtMs !== 'number' || !Number.isFinite(parsed.openedAtMs)) return null;
+    if (typeof parsed.leverage !== 'number' || !Number.isFinite(parsed.leverage)) return null;
+    const spread =
+      typeof parsed.spread === 'number' && Number.isFinite(parsed.spread) && parsed.spread >= 0
+        ? parsed.spread
+        : 0;
+    const balance =
+      typeof parsed.balance === 'number' && Number.isFinite(parsed.balance) && parsed.balance > 0
+        ? parsed.balance
+        : STARTING_BALANCE_USD;
+    return {
+      pair: parsed.pair,
+      direction: parsed.direction,
+      entryPrice: parsed.entryPrice,
+      openedAtMs: parsed.openedAtMs,
+      leverage: parsed.leverage,
+      spread,
+      balance,
+      isOpen: true,
+    };
+  } catch {
+    return null;
+  }
+}
 
 function readLossCooldownsStorage(): Record<string, number> {
   try {
@@ -362,6 +405,11 @@ export default function App() {
   const [pairSelectorOpen, setPairSelectorOpen] = useState(false);
   const [timeframeSelectorOpen, setTimeframeSelectorOpen] = useState(false);
   const [spreadSelectorOpen, setSpreadSelectorOpen] = useState(false);
+  const [simulatorOpen, setSimulatorOpen] = useState(false);
+  const [simPosition, setSimPosition] = useState<SimulatedPosition | null>(() =>
+    readSimPositionStorage()
+  );
+  const [simPairLivePrice, setSimPairLivePrice] = useState<number | null>(null);
   const [spreadPips, setSpreadPips] = useState<number>(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_SPREAD_KEY);
@@ -374,6 +422,19 @@ export default function App() {
       return 0;
     }
   });
+
+  const handleChangeSimPosition = useCallback((next: SimulatedPosition | null) => {
+    setSimPosition(next);
+    try {
+      if (next && next.isOpen) {
+        window.localStorage.setItem(STORAGE_SIM_POSITION_KEY, JSON.stringify(next));
+      } else {
+        window.localStorage.removeItem(STORAGE_SIM_POSITION_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
 
   // Always-On Display, Single "Ding" Bell & AndroidNotifier Device Notifications
   const [deviceAlertPrefs, setDeviceAlertPrefs] = useState<DeviceAlertPrefs>(() =>
@@ -661,6 +722,54 @@ export default function App() {
       clearInterval(interval);
     };
   }, []);
+
+  // Background live price feed specifically for an open simulated trade when browsing another pair
+  const activeSimPair = simPosition?.isOpen ? simPosition.pair : null;
+  useEffect(() => {
+    if (!activeSimPair || activeSimPair === symbol) {
+      setSimPairLivePrice(null);
+      return;
+    }
+
+    let disposed = false;
+    let cleanupStream: (() => void) | null = null;
+
+    fetchHistoricalKlines(activeSimPair, '1m', apiConfig, 5)
+      .then((res) => {
+        if (disposed || res.errorCode || res.candles.length === 0) return;
+        const last = res.candles[res.candles.length - 1];
+        if (last && Number.isFinite(last.close)) {
+          setSimPairLivePrice(last.close);
+        }
+        cleanupStream = subscribeLiveMarketStream(
+          activeSimPair,
+          '1m',
+          res.provider,
+          res.streamSymbol,
+          apiConfig,
+          last,
+          {
+            onStatusChange: () => {},
+            onCandleUpdate: (updated) => {
+              if (!disposed && Number.isFinite(updated.close)) {
+                setSimPairLivePrice(updated.close);
+              }
+            },
+            onQuoteTick: (q) => {
+              if (!disposed && q.price !== null && Number.isFinite(q.price)) {
+                setSimPairLivePrice(q.price);
+              }
+            },
+          }
+        );
+      })
+      .catch(() => {});
+
+    return () => {
+      disposed = true;
+      if (cleanupStream) cleanupStream();
+    };
+  }, [activeSimPair, symbol, apiConfig]);
 
   // Fetch historical candles & connect live WebSocket stream (NO MOCK DATA EVER)
   useEffect(() => {
@@ -2114,6 +2223,8 @@ export default function App() {
                       ? candles[candles.length - 1].close
                       : null
                   }
+                  activeSimPosition={simPosition}
+                  onOpenSimulator={() => setSimulatorOpen(true)}
                 />
               </div>
             </div>
@@ -2306,6 +2417,68 @@ export default function App() {
         activeSpreadPips={spreadPips}
         onSelectSpread={(nextSpread) => setSpreadPips(nextSpread)}
         onClose={() => setSpreadSelectorOpen(false)}
+      />
+
+      {/* Compact Floating Simulator Mini-Pill (Visible across all tabs when drawer is minimized) */}
+      {simPosition?.isOpen && !simulatorOpen && (() => {
+        const simMeta = getSymbolMeta(simPosition.pair);
+        const bgMidPrice =
+          simPosition.pair === symbol
+            ? hasFreshCandles && candles.length > 0
+              ? candles[candles.length - 1].close
+              : quotes[simPosition.pair]?.price ?? null
+            : simPairLivePrice ?? quotes[simPosition.pair]?.price ?? null;
+        const simPnl = computeSimulatedPnl(simPosition, bgMidPrice);
+        const isProfit = simPnl.floatingUsd >= 0;
+
+        return (
+          <button
+            type="button"
+            onClick={() => setSimulatorOpen(true)}
+            aria-label={
+              lang === 'ms'
+                ? 'Buka semula tetingkap Uji Isyarat (Simulasi)'
+                : 'Re-open Signal Simulator drawer'
+            }
+            className={`fixed bottom-[66px] lg:bottom-4 right-3 z-40 max-w-[calc(100vw-1.5rem)] px-3 py-1.5 rounded-full border shadow-2xl backdrop-blur-md flex items-center gap-1.5 text-[11px] font-mono-tabular font-semibold transition-all active:scale-95 ${
+              isProfit
+                ? 'bg-[#0C1D17]/95 border-emerald-500/70 text-emerald-200 hover:border-emerald-400'
+                : 'bg-[#211017]/95 border-rose-500/70 text-rose-200 hover:border-rose-400'
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 animate-pulse ${
+                isProfit ? 'bg-emerald-400' : 'bg-rose-400'
+              }`}
+            />
+            <span className="truncate">
+              {lang === 'ms' ? 'Uji' : 'Sim'}: {simMeta.displaySymbol} {simPosition.direction} ·{' '}
+              {formatSignedSimUsd(simPnl.floatingUsd)} ({formatSignedSimPips(simPnl.floatingPips)})
+            </span>
+          </button>
+        );
+      })()}
+
+      {/* Global Persistent Trade Simulator Drawer */}
+      <SignalSimulatorModal
+        lang={lang}
+        isOpen={simulatorOpen}
+        symbol={symbol}
+        headerSpreadPips={spreadPips}
+        liveMidPrice={
+          simPosition?.isOpen
+            ? simPosition.pair === symbol
+              ? hasFreshCandles && candles.length > 0
+                ? candles[candles.length - 1].close
+                : quotes[simPosition.pair]?.price ?? null
+              : simPairLivePrice ?? quotes[simPosition.pair]?.price ?? null
+            : hasFreshCandles && candles.length > 0
+            ? candles[candles.length - 1].close
+            : quotes[symbol]?.price ?? null
+        }
+        activePosition={simPosition}
+        onChangePosition={handleChangeSimPosition}
+        onClose={() => setSimulatorOpen(false)}
       />
 
       <OfflineAlertDialog

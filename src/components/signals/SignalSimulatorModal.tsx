@@ -13,18 +13,73 @@ import { Language, WatchlistSymbolId } from '../../types/market';
 import { getSymbolMeta } from '../../services/marketFeed';
 import { SPREAD_OPTIONS_PIPS } from '../chart/SpreadSelectorModal';
 
-const STARTING_BALANCE_USD = 250;
+export const STARTING_BALANCE_USD = 250;
 const LEVERAGE_OPTIONS = [50, 100, 500, 1000] as const;
 
 export interface SimulatedPosition {
+  pair: WatchlistSymbolId;
   direction: 'BUY' | 'SELL';
   entryPrice: number;
   openedAtMs: number;
   leverage: number;
-  spreadPipsAtOpen: number;
+  spread: number;
+  balance: number;
+  isOpen: boolean;
+}
+
+export interface SimulatedPnlSnapshot {
+  exitPrice: number | null;
+  floatingPips: number;
+  floatingUsd: number;
+  currentEquityUsd: number;
+  usdPerPip: number;
+}
+
+export function computeSimulatedPnl(
+  position: SimulatedPosition,
+  liveMidPrice: number | null
+): SimulatedPnlSnapshot {
+  const meta = getSymbolMeta(position.pair);
+  const halfSpreadPrice = position.spread > 0 ? (position.spread * meta.pipSize) / 2 : 0;
+  const hasLive = liveMidPrice !== null && Number.isFinite(liveMidPrice);
+  const exitPrice = hasLive
+    ? position.direction === 'BUY'
+      ? liveMidPrice - halfSpreadPrice
+      : liveMidPrice + halfSpreadPrice
+    : null;
+  const baseBalance = Number.isFinite(position.balance) ? position.balance : STARTING_BALANCE_USD;
+  const usdPerPip = baseBalance * position.leverage * 0.0001;
+  const floatingPips =
+    exitPrice !== null && meta.pipSize > 0
+      ? position.direction === 'BUY'
+        ? (exitPrice - position.entryPrice) / meta.pipSize
+        : (position.entryPrice - exitPrice) / meta.pipSize
+      : 0;
+  const floatingUsd = floatingPips * usdPerPip;
+  return {
+    exitPrice,
+    floatingPips,
+    floatingUsd,
+    currentEquityUsd: baseBalance + floatingUsd,
+    usdPerPip,
+  };
+}
+
+export function formatSignedSimUsd(value: number): string {
+  const abs = Math.abs(value).toFixed(2);
+  if (value > 0) return `+$${abs}`;
+  if (value < 0) return `-$${abs}`;
+  return `$${abs}`;
+}
+
+export function formatSignedSimPips(value: number): string {
+  const rounded = Number(value.toFixed(1));
+  const sign = rounded > 0 ? '+' : '';
+  return `${sign}${rounded.toFixed(1)}p`;
 }
 
 interface ClosedSimBanner {
+  pair: WatchlistSymbolId;
   action: 'TP' | 'CL';
   direction: 'BUY' | 'SELL';
   pnlUsd: number;
@@ -73,22 +128,28 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
   onChangePosition,
   onClose,
 }) => {
-  const meta = getSymbolMeta(symbol);
-  const [simSpreadPips, setSimSpreadPips] = useState<number>(headerSpreadPips);
-  const [leverage, setLeverage] = useState<number>(100);
+  const hasOpenPosition = Boolean(activePosition && activePosition.isOpen);
+  const displaySymbolId: WatchlistSymbolId =
+    hasOpenPosition && activePosition ? activePosition.pair : symbol;
+  const meta = getSymbolMeta(displaySymbolId);
+
+  const [simSpreadPips, setSimSpreadPips] = useState<number>(
+    hasOpenPosition && activePosition ? activePosition.spread : headerSpreadPips
+  );
+  const [leverage, setLeverage] = useState<number>(
+    hasOpenPosition && activePosition ? activePosition.leverage : 100
+  );
   const [lastClosedBanner, setLastClosedBanner] = useState<ClosedSimBanner | null>(null);
 
-  // Sync default simulator spread with main header spread whenever no position is open
+  // Sync simulator dropdowns cleanly with either the open persisted position or main header spread
   useEffect(() => {
-    if (!activePosition) {
+    if (activePosition && activePosition.isOpen) {
+      setSimSpreadPips(activePosition.spread);
+      setLeverage(activePosition.leverage);
+    } else {
       setSimSpreadPips(headerSpreadPips);
     }
   }, [headerSpreadPips, activePosition]);
-
-  // Clear stale closed banner if user switches currency pair
-  useEffect(() => {
-    setLastClosedBanner(null);
-  }, [symbol]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -101,83 +162,74 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
 
   if (!isOpen) return null;
 
-  const formatPrice = (value: number | null): string => {
+  const formatPrice = (value: number | null, pairId: WatchlistSymbolId = displaySymbolId): string => {
     if (value === null || !Number.isFinite(value)) return '—';
-    return value.toFixed(meta.decimals);
+    return value.toFixed(getSymbolMeta(pairId).decimals);
   };
 
-  const formatSignedUsd = (value: number): string => {
-    const abs = Math.abs(value).toFixed(2);
-    if (value > 0) return `+$${abs}`;
-    if (value < 0) return `-$${abs}`;
-    return `$${abs}`;
-  };
-
-  const formatSignedPips = (value: number): string => {
-    const rounded = Number(value.toFixed(1));
-    const sign = rounded > 0 ? '+' : '';
-    return `${sign}${rounded.toFixed(1)}p`;
-  };
-
-  const halfSpreadPrice = simSpreadPips > 0 ? (simSpreadPips * meta.pipSize) / 2 : 0;
-  const halfSpreadLabel = Number((simSpreadPips / 2).toFixed(3)).toString();
+  const effectiveSpreadPips =
+    hasOpenPosition && activePosition ? activePosition.spread : simSpreadPips;
+  const halfSpreadPrice =
+    effectiveSpreadPips > 0 ? (effectiveSpreadPips * meta.pipSize) / 2 : 0;
+  const halfSpreadLabel = Number((effectiveSpreadPips / 2).toFixed(3)).toString();
   const hasLivePrice = liveMidPrice !== null && Number.isFinite(liveMidPrice);
   const liveBid = hasLivePrice ? liveMidPrice - halfSpreadPrice : null;
   const liveAsk = hasLivePrice ? liveMidPrice + halfSpreadPrice : null;
 
-  // Pip value in USD scales with leverage on the $250 simulated capital:
-  // At default 1:100 -> $250 * 100 * 0.0001 = $2.50 / pip (+5.8p = +$14.50)
-  const activeLeverage = activePosition ? activePosition.leverage : leverage;
-  const usdPerPip = STARTING_BALANCE_USD * activeLeverage * 0.0001;
+  const pnlSnapshot =
+    hasOpenPosition && activePosition
+      ? computeSimulatedPnl(activePosition, liveMidPrice)
+      : {
+          exitPrice: null,
+          floatingPips: 0,
+          floatingUsd: 0,
+          currentEquityUsd: STARTING_BALANCE_USD,
+          usdPerPip: STARTING_BALANCE_USD * leverage * 0.0001,
+        };
 
-  const currentExitPrice: number | null =
-    activePosition && hasLivePrice
-      ? activePosition.direction === 'BUY'
-        ? liveBid
-        : liveAsk
-      : null;
-
-  const floatingPips: number =
-    activePosition && currentExitPrice !== null && meta.pipSize > 0
-      ? activePosition.direction === 'BUY'
-        ? (currentExitPrice - activePosition.entryPrice) / meta.pipSize
-        : (activePosition.entryPrice - currentExitPrice) / meta.pipSize
-      : 0;
-
-  const floatingUsd: number = activePosition ? floatingPips * usdPerPip : 0;
-  const currentEquityUsd: number = activePosition
-    ? STARTING_BALANCE_USD + floatingUsd
-    : STARTING_BALANCE_USD;
+  const handleSpreadChange = (nextSpread: number) => {
+    setSimSpreadPips(nextSpread);
+    if (activePosition && activePosition.isOpen) {
+      onChangePosition({
+        ...activePosition,
+        spread: nextSpread,
+      });
+    }
+  };
 
   const handleOpenTrade = (direction: 'BUY' | 'SELL') => {
-    if (activePosition || !hasLivePrice) return;
+    if (hasOpenPosition || !hasLivePrice) return;
     const entryPrice = direction === 'BUY' ? liveAsk : liveBid;
     if (entryPrice === null) return;
     setLastClosedBanner(null);
     onChangePosition({
+      pair: symbol,
       direction,
       entryPrice,
       openedAtMs: Date.now(),
       leverage,
-      spreadPipsAtOpen: simSpreadPips,
+      spread: simSpreadPips,
+      balance: STARTING_BALANCE_USD,
+      isOpen: true,
     });
   };
 
   const handleCloseTrade = (action: 'TP' | 'CL') => {
-    if (!activePosition) return;
-    const exitPrice = currentExitPrice ?? activePosition.entryPrice;
+    if (!activePosition || !activePosition.isOpen) return;
+    const exitPrice = pnlSnapshot.exitPrice ?? activePosition.entryPrice;
     const closedAtMs = Date.now();
     setLastClosedBanner({
+      pair: activePosition.pair,
       action,
       direction: activePosition.direction,
-      pnlUsd: floatingUsd,
-      pnlPips: floatingPips,
+      pnlUsd: pnlSnapshot.floatingUsd,
+      pnlPips: pnlSnapshot.floatingPips,
       openedAtMs: activePosition.openedAtMs,
       closedAtMs,
       entryPrice: activePosition.entryPrice,
       exitPrice,
     });
-    // Auto-reset position and simulated balance back to USD 250.00
+    // Strict rule: ONLY reset/clear active trade on explicit CL or TP tap
     onChangePosition(null);
   };
 
@@ -193,7 +245,7 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
         className="w-full sm:max-w-md max-h-[90dvh] flex flex-col bg-[#111622] border border-[#253047] rounded-t-2xl sm:rounded-xl overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
+        {/* Modal Header ([X] strictly minimizes/hides drawer without closing active position) */}
         <div className="px-4 py-3 border-b border-[#1E2638] bg-[#0F141F] flex items-start justify-between gap-2 shrink-0">
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
@@ -217,7 +269,8 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label={lang === 'ms' ? 'Tutup' : 'Close'}
+            title={lang === 'ms' ? 'Kecilkan tetingkap' : 'Minimize drawer'}
+            aria-label={lang === 'ms' ? 'Tutup tetingkap' : 'Minimize drawer'}
             className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-[#1A2234] shrink-0"
           >
             <X className="w-4 h-4" />
@@ -237,8 +290,8 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
               </label>
               <select
                 id="sim-spread-select"
-                value={simSpreadPips}
-                onChange={(e) => setSimSpreadPips(Number(e.target.value))}
+                value={effectiveSpreadPips}
+                onChange={(e) => handleSpreadChange(Number(e.target.value))}
                 className="w-full min-h-[38px] px-2.5 rounded-lg bg-[#0B0E14] border border-[#253047] focus:border-blue-500 text-xs font-mono-tabular font-semibold text-white outline-none"
               >
                 {SPREAD_OPTIONS_PIPS.map((val) => (
@@ -262,8 +315,8 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
               </label>
               <select
                 id="sim-leverage-select"
-                value={leverage}
-                disabled={activePosition !== null}
+                value={hasOpenPosition && activePosition ? activePosition.leverage : leverage}
+                disabled={hasOpenPosition}
                 onChange={(e) => setLeverage(Number(e.target.value))}
                 className="w-full min-h-[38px] px-2.5 rounded-lg bg-[#0B0E14] border border-[#253047] focus:border-blue-500 text-xs font-mono-tabular font-semibold text-white outline-none disabled:opacity-50 disabled:cursor-not-allowed"
               >
@@ -280,7 +333,7 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              disabled={!hasLivePrice || activePosition !== null}
+              disabled={!hasLivePrice || hasOpenPosition}
               onClick={() => handleOpenTrade('SELL')}
               className="rounded-xl p-3 bg-rose-600/20 hover:bg-rose-600/30 active:scale-[0.99] border border-rose-500/60 text-center flex flex-col items-center justify-center gap-1 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
@@ -292,13 +345,13 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
                 {formatPrice(liveBid)}
               </span>
               <span className="text-[10px] font-mono-tabular text-rose-200/80">
-                {simSpreadPips > 0 ? `Bid (-${halfSpreadLabel}p)` : 'Bid (0p)'}
+                {effectiveSpreadPips > 0 ? `Bid (-${halfSpreadLabel}p)` : 'Bid (0p)'}
               </span>
             </button>
 
             <button
               type="button"
-              disabled={!hasLivePrice || activePosition !== null}
+              disabled={!hasLivePrice || hasOpenPosition}
               onClick={() => handleOpenTrade('BUY')}
               className="rounded-xl p-3 bg-emerald-600/20 hover:bg-emerald-600/30 active:scale-[0.99] border border-emerald-500/60 text-center flex flex-col items-center justify-center gap-1 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
@@ -310,13 +363,13 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
                 {formatPrice(liveAsk)}
               </span>
               <span className="text-[10px] font-mono-tabular text-emerald-200/80">
-                {simSpreadPips > 0 ? `Ask (+${halfSpreadLabel}p)` : 'Ask (0p)'}
+                {effectiveSpreadPips > 0 ? `Ask (+${halfSpreadLabel}p)` : 'Ask (0p)'}
               </span>
             </button>
           </div>
 
           {/* Last Closed Auto-Reset Result Banner */}
-          {lastClosedBanner && !activePosition && (
+          {lastClosedBanner && !hasOpenPosition && (
             <div
               className={`rounded-xl border p-3 space-y-1 text-xs ${
                 lastClosedBanner.pnlUsd >= 0
@@ -333,15 +386,16 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
                   )}
                   <span>
                     {lang === 'ms' ? 'Ditutup' : 'Closed'} ({lastClosedBanner.action}):{' '}
-                    {formatSignedUsd(lastClosedBanner.pnlUsd)} (
-                    {formatSignedPips(lastClosedBanner.pnlPips)})
+                    {formatSignedSimUsd(lastClosedBanner.pnlUsd)} (
+                    {formatSignedSimPips(lastClosedBanner.pnlPips)})
                   </span>
                 </span>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono-tabular text-slate-300">
                 <span>
-                  {lastClosedBanner.direction} {formatPrice(lastClosedBanner.entryPrice)} →{' '}
-                  {formatPrice(lastClosedBanner.exitPrice)}
+                  {getSymbolMeta(lastClosedBanner.pair).displaySymbol} {lastClosedBanner.direction}{' '}
+                  {formatPrice(lastClosedBanner.entryPrice, lastClosedBanner.pair)} →{' '}
+                  {formatPrice(lastClosedBanner.exitPrice, lastClosedBanner.pair)}
                 </span>
                 <span>
                   {lang === 'ms' ? 'Masa' : 'Time'}:{' '}
@@ -361,7 +415,7 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
           )}
 
           {/* Active Simulated Position Panel */}
-          {activePosition ? (
+          {hasOpenPosition && activePosition ? (
             <div className="rounded-xl bg-[#0B0E14] border border-[#253047] p-3.5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
@@ -395,7 +449,7 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
                 </span>
                 <span>
                   {activePosition.direction === 'BUY' ? 'Bid' : 'Ask'}:{' '}
-                  <span className="text-slate-200">{formatPrice(currentExitPrice)}</span>
+                  <span className="text-slate-200">{formatPrice(pnlSnapshot.exitPrice)}</span>
                 </span>
               </div>
 
@@ -403,21 +457,21 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#1E2638]">
                 <div className="rounded-lg bg-[#111622] border border-[#1E2638] p-2.5 text-center">
                   <span className="block text-[9px] uppercase tracking-wider font-semibold text-slate-400">
-                    {lang === 'ms' ? 'Floating P/L' : 'Floating P/L'}
+                    Floating P/L
                   </span>
                   <div
                     className={`text-base font-bold font-mono-tabular mt-0.5 ${
-                      floatingUsd >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                      pnlSnapshot.floatingUsd >= 0 ? 'text-emerald-400' : 'text-rose-400'
                     }`}
                   >
-                    {formatSignedUsd(floatingUsd)}
+                    {formatSignedSimUsd(pnlSnapshot.floatingUsd)}
                   </div>
                   <div
                     className={`text-[10px] font-mono-tabular font-semibold ${
-                      floatingPips >= 0 ? 'text-emerald-400/90' : 'text-rose-400/90'
+                      pnlSnapshot.floatingPips >= 0 ? 'text-emerald-400/90' : 'text-rose-400/90'
                     }`}
                   >
-                    {formatSignedPips(floatingPips)}
+                    {formatSignedSimPips(pnlSnapshot.floatingPips)}
                   </div>
                 </div>
 
@@ -427,21 +481,27 @@ export const SignalSimulatorModal: React.FC<SignalSimulatorModalProps> = ({
                   </span>
                   <div
                     className={`text-base font-bold font-mono-tabular mt-0.5 ${
-                      currentEquityUsd >= STARTING_BALANCE_USD
+                      pnlSnapshot.currentEquityUsd >= STARTING_BALANCE_USD
                         ? 'text-emerald-300'
                         : 'text-rose-300'
                     }`}
                   >
-                    USD {currentEquityUsd.toFixed(2)}
+                    USD {pnlSnapshot.currentEquityUsd.toFixed(2)}
                   </div>
                   <span className="text-[10px] font-mono-tabular text-slate-500">
-                    ${usdPerPip.toFixed(2)}/pip
+                    ${pnlSnapshot.usdPerPip.toFixed(2)}/pip
                   </span>
                 </div>
               </div>
 
+              <p className="text-[10px] text-slate-400 text-center">
+                {lang === 'ms'
+                  ? 'Posisi kekal aktif di latar belakang walaupun tetingkap ditutup atau tab ditukar.'
+                  : 'Position stays live in the background when minimized or switching tabs.'}
+              </p>
+
               {/* Two Manual Close Buttons Side by Side: Cut Loss (CL) & Take Profit (TP) */}
-              <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <div className="grid grid-cols-2 gap-2.5 pt-0.5">
                 <button
                   type="button"
                   onClick={() => handleCloseTrade('CL')}
