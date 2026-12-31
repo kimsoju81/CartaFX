@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
-  AlertCircle,
   Bell,
   BookOpen,
   Calendar,
@@ -15,6 +14,8 @@ import {
   Settings,
   SlidersHorizontal,
   Sun,
+  Wifi,
+  WifiOff,
   X,
   Zap,
 } from 'lucide-react';
@@ -1461,33 +1462,45 @@ export default function App() {
 
   const renderConnectionBadge = () => {
     if (connectionState === 'LIVE') {
+      const label = lang === 'ms' ? 'Langsung' : 'Live';
       return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-tabular font-semibold text-emerald-400 whitespace-nowrap shrink-0">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>{t.live}</span>
+        <span
+          role="status"
+          title={label}
+          aria-label={label}
+          className="inline-flex items-center justify-center shrink-0"
+        >
+          <Wifi className="w-[18px] h-[18px] text-emerald-400 animate-pulse" aria-hidden="true" />
         </span>
       );
     }
     if (connectionState === 'CONNECTING') {
+      const label = lang === 'ms' ? 'Menyambung...' : 'Connecting...';
       return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-tabular font-semibold text-amber-400 whitespace-nowrap shrink-0">
-          <span className="w-2 h-2 rounded-full bg-amber-400" />
-          <span>{t.connecting}</span>
+        <span
+          role="status"
+          title={label}
+          aria-label={label}
+          className="inline-flex items-center justify-center shrink-0"
+        >
+          <Wifi className="w-[18px] h-[18px] text-amber-400 animate-pulse" aria-hidden="true" />
         </span>
       );
     }
-    if (connectionState === 'API_KEY_REQUIRED') {
-      return (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-tabular font-semibold text-amber-400 whitespace-nowrap shrink-0">
-          <KeyRound className="w-3.5 h-3.5" />
-          <span>{t.apiKeyRequired}</span>
-        </span>
-      );
-    }
+    const disconnectedLabel =
+      connectionState === 'API_KEY_REQUIRED'
+        ? t.apiKeyRequired
+        : lang === 'ms'
+        ? 'Terputus'
+        : 'Disconnected';
     return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-tabular font-semibold text-rose-400 whitespace-nowrap shrink-0">
-        <AlertCircle className="w-3.5 h-3.5" />
-        <span>{t.disconnected}</span>
+      <span
+        role="status"
+        title={disconnectedLabel}
+        aria-label={disconnectedLabel}
+        className="inline-flex items-center justify-center shrink-0"
+      >
+        <WifiOff className="w-[18px] h-[18px] text-rose-500 animate-pulse" aria-hidden="true" />
       </span>
     );
   };

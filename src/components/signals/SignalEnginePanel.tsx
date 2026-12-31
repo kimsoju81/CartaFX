@@ -58,6 +58,76 @@ interface SignalEnginePanelProps {
   spreadPips?: number;
 }
 
+const SHORT_INDICATOR_LABELS: Record<CoreSignalId | ScbSignalId, string> = {
+  ma: 'MA',
+  rsi: 'RSI',
+  macd: 'MACD',
+  bb: 'BB',
+  stoch: 'Stoch',
+  atr: 'ATR',
+  ichimoku: 'Ichimoku',
+  alligator: 'Alligator',
+  autoFib: 'Auto Fib',
+  andrewsPitchfork: 'AML',
+  gapTrading: 'Gap',
+  sundayBar: 'Bar Ahad',
+  pivotH1: 'Pivot H1',
+  tripleBreakout: 'TBO',
+  asianBreakout: 'ABO',
+  londonBreakout: 'LBO',
+  usBreakout: 'USBO',
+  senandungSemalam: 'Senandung',
+  kaedah150: 'Kaedah 150',
+  subuhIsnin: 'Subuh Isnin',
+  sehariSemalam: 'Sehari Sem.',
+  caReS: 'CaReS',
+  kaedah00ke12: '5ke17',
+  kaedah00ke08: '5ke3',
+  separuhSemalam: 'Separuh Sem.',
+  lilinJepun4: '4L Jepun',
+  lilinBritish4: '4L British',
+  lilinAmerika3: '3L Amerika',
+  kaedahMalas: 'Malas',
+  xlitangMalas: 'Xlitang',
+  rugi1000: 'Rugi 1000',
+  licik15: 'Licik 15',
+};
+
+const CARD_INDICATOR_LABELS: Record<CoreSignalId | ScbSignalId, { ms: string; en: string }> = {
+  ma: { ms: 'MA (SMA/EMA)', en: 'MA (SMA/EMA)' },
+  rsi: { ms: 'RSI', en: 'RSI' },
+  macd: { ms: 'MACD', en: 'MACD' },
+  bb: { ms: 'Bollinger Bands', en: 'Bollinger Bands' },
+  stoch: { ms: 'Stochastic', en: 'Stochastic' },
+  atr: { ms: 'ATR', en: 'ATR' },
+  ichimoku: { ms: 'Ichimoku Cloud', en: 'Ichimoku Cloud' },
+  alligator: { ms: 'Alligator', en: 'Alligator' },
+  autoFib: { ms: 'Auto Fibonacci', en: 'Auto Fibonacci' },
+  andrewsPitchfork: { ms: 'Andrews AML', en: 'Andrews AML' },
+  gapTrading: { ms: 'Asas Jurang', en: 'Gap Trading' },
+  sundayBar: { ms: 'Bar Ahad', en: 'Sunday Bar' },
+  pivotH1: { ms: 'Pivot H1', en: 'Pivot H1' },
+  tripleBreakout: { ms: 'TBO', en: 'TBO' },
+  asianBreakout: { ms: 'ABO', en: 'ABO' },
+  londonBreakout: { ms: 'LBO', en: 'LBO' },
+  usBreakout: { ms: 'USBO', en: 'USBO' },
+  senandungSemalam: { ms: 'Senandung Semalam', en: 'Senandung' },
+  kaedah150: { ms: 'Kaedah 150', en: 'Method 150' },
+  subuhIsnin: { ms: 'Subuh Isnin (SIS)', en: 'Monday Dawn (SIS)' },
+  sehariSemalam: { ms: 'Sehari Semalam', en: 'Sehari Semalam' },
+  caReS: { ms: 'CaReS (Pin Bar)', en: 'CaReS (Pin Bar)' },
+  kaedah00ke12: { ms: '00–12 (5ke17)', en: '00–12 (5ke17)' },
+  kaedah00ke08: { ms: '00–08 (5ke3)', en: '00–08 (5ke3)' },
+  separuhSemalam: { ms: 'Separuh Semalam', en: 'Half Median' },
+  lilinJepun4: { ms: '4 Lilin Jepun', en: '4 JP Candles' },
+  lilinBritish4: { ms: '4 Lilin British', en: '4 UK Candles' },
+  lilinAmerika3: { ms: '3 Lilin Amerika', en: '3 US Candles' },
+  kaedahMalas: { ms: 'Kaedah Malas', en: 'Lazy Method' },
+  xlitangMalas: { ms: 'Xlitang Malas', en: 'Xlitang Malas' },
+  rugi1000: { ms: 'Rugi 1000 (SoNaR)', en: 'Rugi 1000 (SoNaR)' },
+  licik15: { ms: 'Kaedah Licik 15', en: 'Licik 15 (M15)' },
+};
+
 function formatClockTime(timestampMs: number | null, lang: Language): string {
   if (timestampMs === null || !Number.isFinite(timestampMs)) return '—';
   return new Intl.DateTimeFormat(lang === 'ms' ? 'ms-MY' : 'en-GB', {
@@ -721,127 +791,147 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
           )}
         </div>
 
-        {/* Cadangan TP */}
-        <div className="rounded-xl bg-[#111622] border border-[#1E2638] p-4 flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
-              {t.suggestedTpLabel}
-            </span>
-            <span className="text-[11px] font-mono-tabular font-semibold text-emerald-400">
-              {displayTpPips !== null ? `+${displayTpPips} pips` : '—'}
-            </span>
-          </div>
-          <div className="text-2xl font-bold font-mono-tabular text-white">
-            {formatPrice(displayTpPrice)}
-          </div>
-          <div className="text-[11px] text-slate-400 pt-2 border-t border-[#1E2638] flex items-center justify-between gap-2">
-            <span>
-              {result.newsGuard.active && displayTpPips !== null
-                ? t.newsGuardCappedNote
-                : result.atrPips !== null
-                ? `ATR: ${result.atrPips.toFixed(1)} pips`
-                : t.signalWaitingData}
-            </span>
-            {isSignalActive && (
-              <span className="font-mono-tabular text-slate-300 shrink-0">
-                {trackedSignal.progressToTpPct}% → TP
+        {/* Cadangan TP & Cadangan SL (2-Column Horizontal Grid) */}
+        <div className="grid grid-cols-2 gap-2.5 md:col-span-2 md:gap-3">
+          {/* Cadangan TP */}
+          <div className="rounded-xl bg-[#111622] border border-[#1E2638] p-3 flex flex-col justify-between gap-2 min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400 truncate">
+                {t.suggestedTpLabel}
               </span>
-            )}
+              <span className="text-[11px] font-mono-tabular font-semibold text-emerald-400 whitespace-nowrap shrink-0">
+                {displayTpPips !== null ? `+${displayTpPips} pips` : '—'}
+              </span>
+            </div>
+            <div className="text-xl sm:text-2xl font-bold font-mono-tabular text-white truncate">
+              {formatPrice(displayTpPrice)}
+            </div>
+            <div className="text-[10px] sm:text-[11px] text-slate-400 pt-2 border-t border-[#1E2638] flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5">
+              <span className="min-w-0">
+                {result.newsGuard.active && displayTpPips !== null
+                  ? t.newsGuardCappedNote
+                  : result.atrPips !== null
+                  ? `ATR: ${result.atrPips.toFixed(1)} pips`
+                  : t.signalWaitingData}
+              </span>
+              {isSignalActive && (
+                <span className="font-mono-tabular text-slate-300 whitespace-nowrap shrink-0">
+                  {trackedSignal.progressToTpPct}% → TP
+                </span>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Cadangan SL */}
-        <div className="rounded-xl bg-[#111622] border border-[#1E2638] p-4 flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
-              {t.suggestedSlLabel}
-            </span>
-            <span className="text-[11px] font-mono-tabular font-semibold text-rose-400">
-              {displaySlPips !== null ? `-${displaySlPips} pips` : '—'}
-            </span>
-          </div>
-          <div className="text-2xl font-bold font-mono-tabular text-white">
-            {formatPrice(displaySlPrice)}
-          </div>
-          <div className="text-[11px] text-slate-400 font-mono-tabular pt-2 border-t border-[#1E2638] flex items-center justify-between gap-2">
-            <span>
-              {displayTpPips !== null && displaySlPips !== null && displaySlPips > 0
-                ? `R:R ≈ 1 : ${(displayTpPips / displaySlPips).toFixed(2)}`
-                : 'R:R —'}
-            </span>
-            {isSignalActive && trackedSignal.entryPrice !== null && (
-              <span className="text-slate-300 shrink-0">
-                @ {formatPrice(trackedSignal.entryPrice)}
-                {spreadPips > 0 && (
-                  <span className="text-slate-500 ml-1">
-                    ({trackedSignal.direction === 'BUY' ? 'Ask' : 'Bid'})
-                  </span>
-                )}
+          {/* Cadangan SL */}
+          <div className="rounded-xl bg-[#111622] border border-[#1E2638] p-3 flex flex-col justify-between gap-2 min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400 truncate">
+                {t.suggestedSlLabel}
               </span>
-            )}
+              <span className="text-[11px] font-mono-tabular font-semibold text-rose-400 whitespace-nowrap shrink-0">
+                {displaySlPips !== null ? `-${displaySlPips} pips` : '—'}
+              </span>
+            </div>
+            <div className="text-xl sm:text-2xl font-bold font-mono-tabular text-white truncate">
+              {formatPrice(displaySlPrice)}
+            </div>
+            <div className="text-[10px] sm:text-[11px] text-slate-400 font-mono-tabular pt-2 border-t border-[#1E2638] flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5">
+              <span className="whitespace-nowrap">
+                {displayTpPips !== null && displaySlPips !== null && displaySlPips > 0
+                  ? `R:R ≈ 1 : ${(displayTpPips / displaySlPips).toFixed(2)}`
+                  : 'R:R —'}
+              </span>
+              {isSignalActive && trackedSignal.entryPrice !== null && (
+                <span className="text-slate-300 whitespace-nowrap shrink-0">
+                  @ {formatPrice(trackedSignal.entryPrice)}
+                  {spreadPips > 0 && (
+                    <span className="text-slate-500 ml-1">
+                      ({trackedSignal.direction === 'BUY' ? 'Ask' : 'Bid'})
+                    </span>
+                  )}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Selected Indicator Vote Breakdown */}
-      {result.votes.length > 0 && (
-        <div className="rounded-xl bg-[#111622] border border-[#1E2638] overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-[#1E2638] bg-[#0F141F] flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-              {t.breakdownTitle}
-            </h3>
-            <div className="flex items-center gap-2 text-[11px] font-mono-tabular">
-              <span className={coreValid ? 'text-emerald-400' : 'text-amber-400'}>
-                {t.coreCounterPrefix}: {coreCount}/5 {t.selectedCounterLabel}
+      {/* Selected Indicator Vote Breakdown (Minimalist 3-Column Color-Coded Grid) */}
+      {result.votes.length > 0 && (() => {
+        const coreVotes = result.votes.filter((v) => v.group === 'core');
+        const scbVotes = result.votes.filter((v) => v.group === 'scb');
+
+        const renderVoteBox = (v: (typeof result.votes)[number]) => {
+          const boxToneClass =
+            v.vote === 'BUY'
+              ? 'bg-emerald-600/25 border-emerald-500/70 text-emerald-100'
+              : v.vote === 'SELL'
+              ? 'bg-rose-600/25 border-rose-500/70 text-rose-100'
+              : 'bg-slate-700/40 border-slate-500/50 text-slate-200';
+          const shortName =
+            SHORT_INDICATOR_LABELS[v.id] ?? (lang === 'ms' ? v.nameMs : v.nameEn);
+
+          return (
+            <div
+              key={`${v.group}_${v.id}`}
+              title={lang === 'ms' ? `${v.nameMs} — ${v.reasonMs}` : `${v.nameEn} — ${v.reasonEn}`}
+              className={`rounded-lg border px-2 py-2 flex flex-col items-center justify-center text-center min-w-0 transition-colors ${boxToneClass}`}
+            >
+              <span className="text-xs font-semibold leading-tight truncate max-w-full">
+                {shortName}
               </span>
-              <span className="text-slate-600">·</span>
-              <span className={scbValid ? 'text-emerald-400' : 'text-amber-400'}>
-                {t.scbCounterPrefix}: {scbCount}/3 {t.selectedCounterLabel}
+              <span className="text-[10px] font-mono-tabular font-bold uppercase tracking-wider opacity-85 mt-0.5">
+                {v.vote}
               </span>
             </div>
-          </div>
-          <div className="divide-y divide-[#1E2638]/70">
-            {result.votes.map((v) => {
-              const voteBadge =
-                v.vote === 'BUY'
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-                  : v.vote === 'SELL'
-                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
-                  : 'bg-slate-700/30 text-slate-300 border-slate-600/50';
-              return (
-                <div
-                  key={`${v.group}_${v.id}`}
-                  className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-1.5 py-0.5 rounded bg-[#161C2C] border border-[#253047] text-[10px] font-mono-tabular uppercase text-slate-300">
-                        {v.group === 'core' ? t.coreCounterPrefix : t.scbCounterPrefix}
-                      </span>
-                      <span className="text-xs font-semibold text-white">
-                        {lang === 'ms' ? v.nameMs : v.nameEn}
-                      </span>
-                      <span className="text-[10px] font-mono-tabular text-slate-500">
-                        [{v.recommendedTf}]
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      {lang === 'ms' ? v.reasonMs : v.reasonEn}
-                    </p>
-                  </div>
-                  <span
-                    className={`self-start sm:self-center shrink-0 px-2.5 py-1 rounded border text-[11px] font-mono-tabular font-bold ${voteBadge}`}
-                  >
-                    {v.vote}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+          );
+        };
 
-      {/* Two Separate Multi-Select Sections (Strict 2–3 Validation) */}
+        return (
+          <div className="rounded-xl bg-[#111622] border border-[#1E2638] overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-[#1E2638] bg-[#0F141F] flex items-center justify-between gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                {t.breakdownTitle}
+              </h3>
+              <div className="flex items-center gap-2 text-[11px] font-mono-tabular shrink-0">
+                <span className={coreValid ? 'text-emerald-400' : 'text-amber-400'}>
+                  {t.coreCounterPrefix}: {coreCount}/5 {t.selectedCounterLabel}
+                </span>
+                <span className="text-slate-600">·</span>
+                <span className={scbValid ? 'text-emerald-400' : 'text-amber-400'}>
+                  {t.scbCounterPrefix}: {scbCount}/3 {t.selectedCounterLabel}
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3 sm:p-3.5 space-y-3">
+              {coreVotes.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {t.coreCounterPrefix.toUpperCase()}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {coreVotes.map(renderVoteBox)}
+                  </div>
+                </div>
+              )}
+
+              {scbVotes.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {t.scbCounterPrefix.toUpperCase()}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {scbVotes.map(renderVoteBox)}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Two Separate Multi-Select Sections (Core 3–5, SCB 2–3) */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 pb-4">
         {/* Section 1: Penunjuk Teras (10) */}
         <section className="rounded-xl bg-[#111622] border border-[#1E2638] overflow-hidden">
@@ -862,40 +952,43 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
               {t.coreCounterPrefix}: {coreCount}/5 {t.selectedCounterLabel}
             </span>
           </div>
-          <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="p-3 grid grid-cols-2 gap-2">
             {CORE_SIGNAL_OPTIONS.map((opt) => {
               const checked = selection.core.includes(opt.id);
               const disabled = !checked && coreCount >= 5;
+              const cardName =
+                CARD_INDICATOR_LABELS[opt.id]?.[lang] ?? (lang === 'ms' ? opt.nameMs : opt.nameEn);
               return (
                 <button
                   key={opt.id}
                   type="button"
                   disabled={disabled}
+                  title={lang === 'ms' ? opt.nameMs : opt.nameEn}
                   onClick={() => toggleCore(opt.id)}
-                  className={`min-h-[46px] px-3 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors ${
+                  className={`min-h-[48px] px-2.5 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors ${
                     checked
-                      ? 'bg-blue-600/15 border-blue-500/60 text-white'
+                      ? 'border-blue-500 bg-blue-600/20 text-white'
                       : disabled
-                      ? 'bg-[#0B0E14]/50 border-[#1E2638] text-slate-500 opacity-45 cursor-not-allowed'
-                      : 'bg-[#0B0E14] border-[#1E2638] text-slate-300 hover:border-[#2F3B57] hover:text-white'
+                      ? 'border-slate-700/60 bg-slate-800/40 text-slate-400 opacity-45 cursor-not-allowed'
+                      : 'border-slate-700/60 bg-slate-800/40 text-slate-300 hover:border-slate-500/80 hover:text-white'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-medium truncate">
-                      {lang === 'ms' ? opt.nameMs : opt.nameEn}
+                    <div className="text-xs font-semibold leading-tight line-clamp-2">
+                      {cardName}
                     </div>
-                    <div className="text-[10px] font-mono-tabular text-slate-500">
-                      TF: {opt.recommendedTf}
+                    <div className="text-[10px] font-mono-tabular opacity-70 mt-0.5 truncate">
+                      {opt.recommendedTf}
                     </div>
                   </div>
                   <span
-                    className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${
+                    className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
                       checked
-                        ? 'bg-blue-600 border-blue-500 text-white'
-                        : 'bg-[#111622] border-[#2A354D]'
+                        ? 'bg-blue-500 border-blue-400 text-white'
+                        : 'bg-[#0B0E14]/70 border-slate-600/80 text-transparent'
                     }`}
                   >
-                    {checked && <Check className="w-3.5 h-3.5" />}
+                    <Check className="w-3 h-3" />
                   </span>
                 </button>
               );
@@ -922,40 +1015,43 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
               {t.scbCounterPrefix}: {scbCount}/3 {t.selectedCounterLabel}
             </span>
           </div>
-          <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="p-3 grid grid-cols-2 gap-2">
             {SCB_SIGNAL_OPTIONS.map((opt) => {
               const checked = selection.scb.includes(opt.id);
               const disabled = !checked && scbCount >= 3;
+              const cardName =
+                CARD_INDICATOR_LABELS[opt.id]?.[lang] ?? (lang === 'ms' ? opt.nameMs : opt.nameEn);
               return (
                 <button
                   key={opt.id}
                   type="button"
                   disabled={disabled}
+                  title={lang === 'ms' ? opt.nameMs : opt.nameEn}
                   onClick={() => toggleScb(opt.id)}
-                  className={`min-h-[46px] px-3 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors ${
+                  className={`min-h-[48px] px-2.5 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors ${
                     checked
-                      ? 'bg-blue-600/15 border-blue-500/60 text-white'
+                      ? 'border-blue-500 bg-blue-600/20 text-white'
                       : disabled
-                      ? 'bg-[#0B0E14]/50 border-[#1E2638] text-slate-500 opacity-45 cursor-not-allowed'
-                      : 'bg-[#0B0E14] border-[#1E2638] text-slate-300 hover:border-[#2F3B57] hover:text-white'
+                      ? 'border-slate-700/60 bg-slate-800/40 text-slate-400 opacity-45 cursor-not-allowed'
+                      : 'border-slate-700/60 bg-slate-800/40 text-slate-300 hover:border-slate-500/80 hover:text-white'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-medium truncate">
-                      {lang === 'ms' ? opt.nameMs : opt.nameEn}
+                    <div className="text-xs font-semibold leading-tight line-clamp-2">
+                      {cardName}
                     </div>
-                    <div className="text-[10px] font-mono-tabular text-slate-500">
-                      TF: {opt.recommendedTf}
+                    <div className="text-[10px] font-mono-tabular opacity-70 mt-0.5 truncate">
+                      {opt.recommendedTf}
                     </div>
                   </div>
                   <span
-                    className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${
+                    className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
                       checked
-                        ? 'bg-blue-600 border-blue-500 text-white'
-                        : 'bg-[#111622] border-[#2A354D]'
+                        ? 'bg-blue-500 border-blue-400 text-white'
+                        : 'bg-[#0B0E14]/70 border-slate-600/80 text-transparent'
                     }`}
                   >
-                    {checked && <Check className="w-3.5 h-3.5" />}
+                    <Check className="w-3 h-3" />
                   </span>
                 </button>
               );
