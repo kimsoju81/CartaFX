@@ -48,6 +48,8 @@ import {
   getPipSize,
 } from '../core';
 import { doesEventMatchSymbol, formatCountdownLabel } from '../../services/calendarFeed';
+import { detectChartPattern } from '../../utils/chartPatterns';
+import { detectCandlestickPattern } from '../../utils/candlestickPatterns';
 
 export interface SignalIndicatorOption<T extends string> {
   id: T;
@@ -67,6 +69,8 @@ export const CORE_SIGNAL_OPTIONS: SignalIndicatorOption<CoreSignalId>[] = [
   { id: 'alligator', nameMs: 'Alligator (EMA 50/13/4)', nameEn: 'Alligator (EMA 50/13/4)', recommendedTf: '4H' },
   { id: 'autoFib', nameMs: 'Fibonacci Automatik (H1/D1)', nameEn: 'Auto Fibonacci (H1/D1)', recommendedTf: '1H / 1D' },
   { id: 'andrewsPitchfork', nameMs: 'Serampang Andrews (AML)', nameEn: "Andrews' Pitchfork (AML)", recommendedTf: '1H / 4H' },
+  { id: 'chartPatterns', nameMs: 'Chart Patterns (25 Corak Klasik)', nameEn: 'Chart Patterns (25 Classic Patterns)', recommendedTf: '15m / 4H' },
+  { id: 'candlestickPatterns', nameMs: 'Candlestick Patterns (Paten Lilin)', nameEn: 'Candlestick Patterns (1–5 Bars)', recommendedTf: '5m / 4H' },
 ];
 
 export const SCB_SIGNAL_OPTIONS: SignalIndicatorOption<ScbSignalId>[] = [
@@ -656,6 +660,16 @@ function evaluateCoreVote(
         return mk('SELL', 'Saluran AML menurun & harga di bawah rintangan median', 'Descending AML channel & price below median resistance');
       }
       return mk('NEUTRAL', 'Harga menguji sempadan saluran Serampang Andrews', 'Price testing Andrews Pitchfork channel boundary');
+    }
+
+    case 'chartPatterns': {
+      const detected = detectChartPattern(candles);
+      return mk(detected.vote, detected.reasonMs, detected.reasonEn);
+    }
+
+    case 'candlestickPatterns': {
+      const detected = detectCandlestickPattern(candles);
+      return mk(detected.vote, detected.reasonMs, detected.reasonEn);
     }
   }
 }

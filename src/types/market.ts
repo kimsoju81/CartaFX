@@ -396,7 +396,9 @@ export type CoreSignalId =
   | 'ichimoku'
   | 'alligator'
   | 'autoFib'
-  | 'andrewsPitchfork';
+  | 'andrewsPitchfork'
+  | 'chartPatterns'
+  | 'candlestickPatterns';
 
 export type ScbSignalId =
   | 'gapTrading'
