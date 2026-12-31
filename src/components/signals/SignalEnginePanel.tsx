@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   ShieldX,
+  Zap,
 } from 'lucide-react';
 import {
   ConfluenceSignalResult,
@@ -37,6 +38,10 @@ import {
   SCB_SIGNAL_OPTIONS,
   SIGNAL_TRADING_MODES,
 } from '../../indicators/signals/confluenceEngine';
+import {
+  SignalSimulatorModal,
+  SimulatedPosition,
+} from './SignalSimulatorModal';
 
 interface SignalEnginePanelProps {
   lang: Language;
@@ -164,6 +169,12 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
   const accuracy = calculateSignalAccuracyStats(outcomeRecords, timeframe);
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
   const modeMenuRef = useRef<HTMLDivElement | null>(null);
+  const [simulatorOpen, setSimulatorOpen] = useState(false);
+  const [simPosition, setSimPosition] = useState<SimulatedPosition | null>(null);
+
+  useEffect(() => {
+    setSimPosition(null);
+  }, [symbol]);
 
   useEffect(() => {
     if (!modeMenuOpen) return;
@@ -528,6 +539,23 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
               </div>
             )}
           </div>
+
+          {/* Compact Simulator Trigger Button */}
+          <button
+            type="button"
+            onClick={() => setSimulatorOpen(true)}
+            className="min-h-[38px] px-3 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-xs font-semibold text-amber-200 flex items-center gap-1.5 whitespace-nowrap transition-colors"
+          >
+            <Zap className="w-3.5 h-3.5 text-amber-300" />
+            <span>{lang === 'ms' ? 'Simulasi' : 'Simulate'}</span>
+            {simPosition && (
+              <span
+                className={`w-2 h-2 rounded-full animate-pulse ${
+                  simPosition.direction === 'BUY' ? 'bg-emerald-400' : 'bg-rose-400'
+                }`}
+              />
+            )}
+          </button>
         </div>
       </div>
 
@@ -1254,6 +1282,18 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
           </div>
         </section>
       </div>
+
+      {/* Floating Isolated Trade Simulator Modal */}
+      <SignalSimulatorModal
+        lang={lang}
+        isOpen={simulatorOpen}
+        symbol={symbol}
+        headerSpreadPips={spreadPips}
+        liveMidPrice={liveMidPrice}
+        activePosition={simPosition}
+        onChangePosition={setSimPosition}
+        onClose={() => setSimulatorOpen(false)}
+      />
     </div>
   );
 };
