@@ -122,7 +122,7 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
         ...selection,
         core: selection.core.filter((item) => item !== id),
       });
-    } else if (selection.core.length < 3) {
+    } else if (selection.core.length < 5) {
       onChangeSelection({
         ...selection,
         core: [...selection.core, id],
@@ -147,7 +147,7 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
 
   const coreCount = selection.core.length;
   const scbCount = selection.scb.length;
-  const coreValid = coreCount >= 2 && coreCount <= 3;
+  const coreValid = coreCount >= 3 && coreCount <= 5;
   const scbValid = scbCount >= 2 && scbCount <= 3;
 
   const isSignalActive =
@@ -433,11 +433,11 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
               className="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/35 text-[10px] font-mono-tabular font-semibold text-emerald-300 whitespace-nowrap shrink-0"
               title={
                 lang === 'ms'
-                  ? 'Rekod Profit pada +5 pip atau Loss pada -5 pip (mengambil kira spread, sekali bagi setiap isyarat)'
-                  : 'Records Profit at +5 pips or Loss at -5 pips (spread-adjusted, once per signal)'
+                  ? 'Tutup pada sasaran TP/SL penuh semasa aktif; apabila tempoh 75% tamat, untung ≥ +5 pip dikira PROFIT & rugi ≤ -5 pip dikira LOSS'
+                  : 'Closes on full TP/SL while active; at 75% expiry, floating ≥ +5 pips counts as PROFIT & ≤ -5 pips counts as LOSS'
               }
             >
-              Min ±5 pip
+              {lang === 'ms' ? 'TP/SL Penuh (Tamat: ±5 pip)' : 'Full TP/SL (Expiry: ±5 pip)'}
             </span>
             <span
               className={`px-1.5 py-0.5 rounded border text-[10px] font-mono-tabular font-semibold whitespace-nowrap shrink-0 ${
@@ -792,7 +792,7 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
             </h3>
             <div className="flex items-center gap-2 text-[11px] font-mono-tabular">
               <span className={coreValid ? 'text-emerald-400' : 'text-amber-400'}>
-                {t.coreCounterPrefix}: {coreCount}/3 {t.selectedCounterLabel}
+                {t.coreCounterPrefix}: {coreCount}/5 {t.selectedCounterLabel}
               </span>
               <span className="text-slate-600">·</span>
               <span className={scbValid ? 'text-emerald-400' : 'text-amber-400'}>
@@ -859,13 +859,13 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
                   : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
               }`}
             >
-              {t.coreCounterPrefix}: {coreCount}/3 {t.selectedCounterLabel}
+              {t.coreCounterPrefix}: {coreCount}/5 {t.selectedCounterLabel}
             </span>
           </div>
           <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
             {CORE_SIGNAL_OPTIONS.map((opt) => {
               const checked = selection.core.includes(opt.id);
-              const disabled = !checked && coreCount >= 3;
+              const disabled = !checked && coreCount >= 5;
               return (
                 <button
                   key={opt.id}

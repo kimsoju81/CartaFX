@@ -95,14 +95,15 @@ export const SCB_SIGNAL_OPTIONS: SignalIndicatorOption<ScbSignalId>[] = [
 ];
 
 export const DEFAULT_SIGNAL_SELECTION: SignalSelectionConfig = {
-  core: ['ma', 'rsi', 'macd'],
-  scb: ['pivotH1', 'caReS', 'licik15'],
+  core: ['ma', 'rsi', 'macd', 'bb', 'alligator'],
+  scb: ['pivotH1', 'caReS'],
 };
 
 export interface TradingModeMeta {
   id: SignalTradingMode;
   label: string;
   minAgree: number;
+  coreOverrideMin: number;
   minAgreeWithOpposing: number;
   maxOpposing: number;
   thresholdExpr: string;
@@ -114,32 +115,35 @@ export const SIGNAL_TRADING_MODES: TradingModeMeta[] = [
   {
     id: 'scalper',
     label: 'Scalper',
-    minAgree: 3,
-    minAgreeWithOpposing: 3,
+    minAgree: 4,
+    coreOverrideMin: 3,
+    minAgreeWithOpposing: 4,
     maxOpposing: 2,
-    thresholdExpr: '≥3',
-    descMs: 'Lalai — perlu ≥3 setuju (maks 2 undi lawan, setuju > lawan)',
-    descEn: 'Default — needs ≥3 agreeing (max 2 opposing, agreeing > opposing)',
+    thresholdExpr: '≥4',
+    descMs: 'Lalai — perlu ≥4 setuju (atau ≥3 Teras)',
+    descEn: 'Default — needs ≥4 agreeing (or ≥3 Core)',
   },
   {
     id: 'risky',
     label: 'Risky',
-    minAgree: 2,
-    minAgreeWithOpposing: 2,
+    minAgree: 3,
+    coreOverrideMin: 3,
+    minAgreeWithOpposing: 3,
     maxOpposing: 2,
-    thresholdExpr: '≥2',
-    descMs: 'Agresif — perlu ≥2 setuju (maks 2 undi lawan, setuju > lawan)',
-    descEn: 'Aggressive — needs ≥2 agreeing (max 2 opposing, agreeing > opposing)',
+    thresholdExpr: '≥3',
+    descMs: 'Agresif — perlu ≥3 setuju (atau ≥3 Teras)',
+    descEn: 'Aggressive — needs ≥3 agreeing (or ≥3 Core)',
   },
   {
     id: 'intraday',
     label: 'Intraday',
-    minAgree: 4,
-    minAgreeWithOpposing: 4,
+    minAgree: 5,
+    coreOverrideMin: 4,
+    minAgreeWithOpposing: 5,
     maxOpposing: 2,
-    thresholdExpr: '≥4',
-    descMs: 'Ketat — perlu ≥4 setuju (maks 2 undi lawan, setuju > lawan)',
-    descEn: 'Strict — needs ≥4 agreeing (max 2 opposing, agreeing > opposing)',
+    thresholdExpr: '≥5',
+    descMs: 'Ketat — perlu ≥5 setuju (atau ≥4 Teras)',
+    descEn: 'Strict — needs ≥5 agreeing (or ≥4 Core)',
   },
 ];
 
@@ -155,9 +159,11 @@ export function getTradingModeRequirementLabel(
   mode: SignalTradingMode,
   lang: 'ms' | 'en'
 ): string {
-  const prefix = lang === 'ms' ? 'Perlu' : 'Need';
   const meta = getTradingModeMeta(mode);
-  return `${prefix} ${meta.thresholdExpr}`;
+  if (lang === 'ms') {
+    return `Perlu ≥${meta.minAgree} setuju (atau ≥${meta.coreOverrideMin} Teras)`;
+  }
+  return `Need ≥${meta.minAgree} agreeing (or ≥${meta.coreOverrideMin} Core)`;
 }
 
 export interface TradingModeConfluenceCheck {
@@ -171,17 +177,44 @@ export interface TradingModeConfluenceCheck {
 }
 
 /**
- * Evaluates BUY vs SELL votes using per-mode thresholds and opposing-vote allowances:
- * - Risky: >= 2 agreeing, allows up to 2 opposing votes (agreeing > opposing)
- * - Scalper (default): >= 3 agreeing, allows up to 2 opposing votes (agreeing > opposing)
- * - Intraday: >= 4 agreeing, allows up to 2 opposing votes (agreeing > opposing)
+ * Evaluates BUY vs SELL votes using per-mode thresholds + Core-only override exception:
+ * - Risky: >= 3 total agreeing (>2) OR >= 3 Core indicators agreeing on the same direction
+ * - Scalper (default): >= 4 total agreeing (>3) OR >= 3 Core indicators agreeing on the same direction
+ * - Intraday: >= 5 total agreeing (>4) OR >= 4 Core indicators agreeing on the same direction
  */
 export function evaluateTradingModeConfluence(
   buyCount: number,
   sellCount: number,
-  mode: SignalTradingMode
+  mode: SignalTradingMode,
+  coreBuyCount = 0,
+  coreSellCount = 0
 ): TradingModeConfluenceCheck {
   const meta = getTradingModeMeta(mode);
+
+  // Core-indicator exception override: if >= coreOverrideMin Core indicators agree on the same direction
+  if (coreBuyCount >= meta.coreOverrideMin && coreBuyCount > coreSellCount) {
+    return {
+      direction: 'BUY',
+      agreeCount: buyCount,
+      opposingCount: sellCount,
+      effectiveRequired: meta.minAgree,
+      filterReasonCode: null,
+      filterReasonMs: null,
+      filterReasonEn: null,
+    };
+  }
+
+  if (coreSellCount >= meta.coreOverrideMin && coreSellCount > coreBuyCount) {
+    return {
+      direction: 'SELL',
+      agreeCount: sellCount,
+      opposingCount: buyCount,
+      effectiveRequired: meta.minAgree,
+      filterReasonCode: null,
+      filterReasonMs: null,
+      filterReasonEn: null,
+    };
+  }
 
   if (buyCount === 0 && sellCount === 0) {
     return {
@@ -190,8 +223,8 @@ export function evaluateTradingModeConfluence(
       opposingCount: 0,
       effectiveRequired: meta.minAgree,
       filterReasonCode: 'LOW_CONFLUENCE',
-      filterReasonMs: `Perlu ≥${meta.minAgree} setuju (sekarang: 0)`,
-      filterReasonEn: `Need ≥${meta.minAgree} agreeing (now: 0)`,
+      filterReasonMs: `Perlu ≥${meta.minAgree} setuju atau ≥${meta.coreOverrideMin} Teras (sekarang: 0)`,
+      filterReasonEn: `Need ≥${meta.minAgree} agreeing or ≥${meta.coreOverrideMin} Core (now: 0)`,
     };
   }
 
@@ -210,6 +243,7 @@ export function evaluateTradingModeConfluence(
   const candidateDir: 'BUY' | 'SELL' = buyCount > sellCount ? 'BUY' : 'SELL';
   const agree = Math.max(buyCount, sellCount);
   const oppose = Math.min(buyCount, sellCount);
+  const coreAgree = candidateDir === 'BUY' ? coreBuyCount : coreSellCount;
 
   if (oppose > meta.maxOpposing) {
     return {
@@ -243,12 +277,12 @@ export function evaluateTradingModeConfluence(
     filterReasonCode: 'LOW_CONFLUENCE',
     filterReasonMs:
       oppose > 0
-        ? `Perlu ≥${meta.minAgree} setuju (sekarang: ${agree}, ${oppose} undi lawan)`
-        : `Perlu ≥${meta.minAgree} setuju (sekarang: ${agree})`,
+        ? `Perlu ≥${meta.minAgree} setuju atau ≥${meta.coreOverrideMin} Teras (sekarang: ${agree}, Teras: ${coreAgree}, lawan: ${oppose})`
+        : `Perlu ≥${meta.minAgree} setuju atau ≥${meta.coreOverrideMin} Teras (sekarang: ${agree}, Teras: ${coreAgree})`,
     filterReasonEn:
       oppose > 0
-        ? `Need ≥${meta.minAgree} agreeing (now: ${agree}, ${oppose} opposing)`
-        : `Need ≥${meta.minAgree} agreeing (now: ${agree})`,
+        ? `Need ≥${meta.minAgree} agreeing or ≥${meta.coreOverrideMin} Core (now: ${agree}, Core: ${coreAgree}, opposing: ${oppose})`
+        : `Need ≥${meta.minAgree} agreeing or ≥${meta.coreOverrideMin} Core (now: ${agree}, Core: ${coreAgree})`,
   };
 }
 
@@ -256,9 +290,17 @@ export function doesDirectionQualifyForMode(
   direction: 'BUY' | 'SELL',
   buyCount: number,
   sellCount: number,
-  mode: SignalTradingMode
+  mode: SignalTradingMode,
+  coreBuyCount = 0,
+  coreSellCount = 0
 ): boolean {
-  const check = evaluateTradingModeConfluence(buyCount, sellCount, mode);
+  const check = evaluateTradingModeConfluence(
+    buyCount,
+    sellCount,
+    mode,
+    coreBuyCount,
+    coreSellCount
+  );
   return check.direction === direction;
 }
 
@@ -1038,13 +1080,13 @@ export function evaluateConfluenceSignals(params: {
 
   const coreCount = selection.core.length;
   const scbCount = selection.scb.length;
-  const isValidSelection = coreCount >= 2 && coreCount <= 3 && scbCount >= 2 && scbCount <= 3;
+  const isValidSelection = coreCount >= 3 && coreCount <= 5 && scbCount >= 2 && scbCount <= 3;
 
   let validationErrorMs: string | null = null;
   let validationErrorEn: string | null = null;
   if (!isValidSelection) {
-    validationErrorMs = `Pilihan tidak sah (Teras: ${coreCount}/3, SCB: ${scbCount}/3). Wajib pilih minimum 2 dan maksimum 3 bagi setiap kumpulan.`;
-    validationErrorEn = `Invalid selection (Core: ${coreCount}/3, SCB: ${scbCount}/3). Must select 2 to 3 indicators per group.`;
+    validationErrorMs = `Pilihan tidak sah (Teras: ${coreCount}/5, SCB: ${scbCount}/3). Wajib pilih minimum 3 dan maksimum 5 penunjuk Teras (Penunjuk SCB kekal minimum 2, maksimum 3).`;
+    validationErrorEn = `Invalid selection (Core: ${coreCount}/5, SCB: ${scbCount}/3). Must select 3 to 5 Core indicators and 2 to 3 SCB indicators.`;
   }
 
   if (!candles.length) {
@@ -1057,6 +1099,8 @@ export function evaluateConfluenceSignals(params: {
       totalSelected: coreCount + scbCount,
       buyCount: 0,
       sellCount: 0,
+      coreBuyCount: 0,
+      coreSellCount: 0,
       neutralCount: 0,
       currentPrice: null,
       entryPrice: null,
@@ -1090,6 +1134,8 @@ export function evaluateConfluenceSignals(params: {
 
   const buyCount = votes.filter((v) => v.vote === 'BUY').length;
   const sellCount = votes.filter((v) => v.vote === 'SELL').length;
+  const coreBuyCount = votes.filter((v) => v.group === 'core' && v.vote === 'BUY').length;
+  const coreSellCount = votes.filter((v) => v.group === 'core' && v.vote === 'SELL').length;
   const neutralCount = votes.filter((v) => v.vote === 'NEUTRAL').length;
   const totalSelected = votes.length;
 
@@ -1102,7 +1148,13 @@ export function evaluateConfluenceSignals(params: {
   let filterReasonEn: string | null = null;
 
   if (isValidSelection && totalSelected > 0) {
-    const modeEval = evaluateTradingModeConfluence(buyCount, sellCount, tradingMode);
+    const modeEval = evaluateTradingModeConfluence(
+      buyCount,
+      sellCount,
+      tradingMode,
+      coreBuyCount,
+      coreSellCount
+    );
     direction = modeEval.direction;
     agreeCount = modeEval.agreeCount;
     opposingCount = modeEval.opposingCount;
@@ -1223,6 +1275,8 @@ export function evaluateConfluenceSignals(params: {
     totalSelected,
     buyCount,
     sellCount,
+    coreBuyCount,
+    coreSellCount,
     neutralCount,
     currentPrice,
     entryPrice,
@@ -1375,7 +1429,9 @@ export function evaluateSignalGuardCheck(params: {
       direction,
       confluenceResult.buyCount,
       confluenceResult.sellCount,
-      tradingMode
+      tradingMode,
+      confluenceResult.coreBuyCount,
+      confluenceResult.coreSellCount
     );
     if (!confluenceResult.isValidSelection || !agreesWithActiveDirection) {
       return {

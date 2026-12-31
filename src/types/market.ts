@@ -463,6 +463,8 @@ export interface ConfluenceSignalResult {
   totalSelected: number;
   buyCount: number;
   sellCount: number;
+  coreBuyCount: number;
+  coreSellCount: number;
   neutralCount: number;
   currentPrice: number | null;
   entryPrice: number | null;

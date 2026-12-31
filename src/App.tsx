@@ -228,7 +228,7 @@ function readSignalSelectionStorage(): SignalSelectionConfig {
     if (!raw) return DEFAULT_SIGNAL_SELECTION;
     const parsed = JSON.parse(raw) as Partial<SignalSelectionConfig>;
     const core = Array.isArray(parsed.core)
-      ? parsed.core.filter((id) => VALID_CORE_SIGNAL_IDS.has(id)).slice(0, 3)
+      ? parsed.core.filter((id) => VALID_CORE_SIGNAL_IDS.has(id)).slice(0, 5)
       : DEFAULT_SIGNAL_SELECTION.core;
     const scb = Array.isArray(parsed.scb)
       ? parsed.scb.filter((id) => VALID_SCB_SIGNAL_IDS.has(id)).slice(0, 3)
@@ -1019,7 +1019,9 @@ export default function App() {
             activePrev.direction,
             confluenceResult.buyCount,
             confluenceResult.sellCount,
-            tradingMode
+            tradingMode,
+            confluenceResult.coreBuyCount,
+            confluenceResult.coreSellCount
           );
         if (!stillQualifies) {
           updateTrackedSignal(null);
@@ -1099,9 +1101,45 @@ export default function App() {
         }
       }
 
-      // 1c. Strict 75% expiry (NOT counted as Profit/Loss, NO cooldown)
+      // 1c. Strict 75% expiry: evaluate final floating P/L (±5 pip rule) ONLY when the timer reaches 00:00
       if (nowMs >= prev.expiresAt) {
-        blockedCandleTimeRef.current = prev.candleTime ?? lastCandle.time;
+        const expireBlockCandle = prev.candleTime ?? lastCandle.time;
+        if (prev.entryPrice !== null && pipSize > 0) {
+          const EXPIRY_THRESHOLD_PIPS = 5;
+          const floatingPips =
+            prev.direction === 'BUY'
+              ? (liveBid - prev.entryPrice) / pipSize
+              : (prev.entryPrice - liveAsk) / pipSize;
+
+          if (floatingPips >= EXPIRY_THRESHOLD_PIPS) {
+            resolveActiveSignal(
+              prev,
+              'PROFIT',
+              `PROFIT: Tamat tempoh (untung ≥ +5 pip · +${floatingPips.toFixed(1)} pip)`,
+              `PROFIT: Expired (floating ≥ +5 pips · +${floatingPips.toFixed(1)} pips)`,
+              'MIN_5_PROFIT',
+              exitPrice,
+              expireBlockCandle
+            );
+            return;
+          }
+
+          if (floatingPips <= -EXPIRY_THRESHOLD_PIPS) {
+            resolveActiveSignal(
+              prev,
+              'LOSS',
+              `LOSS: Tamat tempoh (rugi ≤ -5 pip · ${floatingPips.toFixed(1)} pip)`,
+              `LOSS: Expired (floating ≤ -5 pips · ${floatingPips.toFixed(1)} pips)`,
+              'MIN_5_LOSS',
+              exitPrice,
+              expireBlockCandle
+            );
+            return;
+          }
+        }
+
+        // Floating P/L strictly between -4.9 and +4.9 pips -> clear as neutral/expired (no Profit/Loss, no cooldown)
+        blockedCandleTimeRef.current = expireBlockCandle;
         updateTrackedSignal({
           ...prev,
           status: 'EXPIRED',
@@ -1145,42 +1183,6 @@ export default function App() {
           lastCandle.time
         );
         return;
-      }
-
-      // 1e. Min ±5 pip live outcome resolution (spread-adjusted, routed through resolveActiveSignal
-      // so every signal is recorded ONCE, cleared atomically, and cooldown only fires on recorded LOSS).
-      if (prev.entryPrice !== null && pipSize > 0) {
-        const MIN_OUTCOME_PIPS = 5;
-        const signedMovePips =
-          prev.direction === 'BUY'
-            ? (liveBid - prev.entryPrice) / pipSize
-            : (prev.entryPrice - liveAsk) / pipSize;
-
-        if (signedMovePips >= MIN_OUTCOME_PIPS) {
-          resolveActiveSignal(
-            prev,
-            'PROFIT',
-            `PROFIT: Capai +${signedMovePips.toFixed(1)} pip (Min +5 pip) selepas ${elapsedLabel}`,
-            `PROFIT: Reached +${signedMovePips.toFixed(1)} pips (Min +5 pips) after ${elapsedLabel}`,
-            'MIN_5_PROFIT',
-            exitPrice,
-            lastCandle.time
-          );
-          return;
-        }
-
-        if (signedMovePips <= -MIN_OUTCOME_PIPS) {
-          resolveActiveSignal(
-            prev,
-            'LOSS',
-            `LOSS: Bergerak ${signedMovePips.toFixed(1)} pip (Min -5 pip) selepas ${elapsedLabel}`,
-            `LOSS: Moved ${signedMovePips.toFixed(1)} pips (Min -5 pips) after ${elapsedLabel}`,
-            'MIN_5_LOSS',
-            exitPrice,
-            lastCandle.time
-          );
-          return;
-        }
       }
 
       if (
