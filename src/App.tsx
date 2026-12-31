@@ -288,8 +288,12 @@ function readSignalSelectionStorage(): SignalSelectionConfig {
 
 export default function App() {
   const [lang, setLang] = useState<Language>(() => {
-    const saved = window.localStorage.getItem(STORAGE_LANG_KEY);
-    return saved === 'en' ? 'en' : 'ms';
+    try {
+      const saved = window.localStorage.getItem(STORAGE_LANG_KEY);
+      return saved === 'en' ? 'en' : 'ms';
+    } catch {
+      return 'ms';
+    }
   });
 
   const [symbol, setSymbol] = useState<WatchlistSymbolId>(() => {
@@ -453,14 +457,22 @@ export default function App() {
 
   // Persist user preferences & layout
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_LANG_KEY, lang);
+    try {
+      window.localStorage.setItem(STORAGE_LANG_KEY, lang);
+    } catch {
+      // Ignore storage errors cleanly
+    }
   }, [lang]);
 
   useEffect(() => {
-    window.localStorage.setItem(
-      STORAGE_LAYOUT_KEY,
-      JSON.stringify({ symbol, timeframe, showCalendarDesktop })
-    );
+    try {
+      window.localStorage.setItem(
+        STORAGE_LAYOUT_KEY,
+        JSON.stringify({ symbol, timeframe, showCalendarDesktop })
+      );
+    } catch {
+      // Ignore storage errors cleanly
+    }
   }, [symbol, timeframe, showCalendarDesktop]);
 
   useEffect(() => {
@@ -480,11 +492,19 @@ export default function App() {
   }, [tradingMode]);
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_CORE_IND_KEY, JSON.stringify(coreIndicators));
+    try {
+      window.localStorage.setItem(STORAGE_CORE_IND_KEY, JSON.stringify(coreIndicators));
+    } catch {
+      // Ignore storage errors cleanly
+    }
   }, [coreIndicators]);
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_SIGNAL_SELECTION_KEY, JSON.stringify(signalSelection));
+    try {
+      window.localStorage.setItem(STORAGE_SIGNAL_SELECTION_KEY, JSON.stringify(signalSelection));
+    } catch {
+      // Ignore storage errors cleanly
+    }
   }, [signalSelection]);
 
   useEffect(() => {
@@ -670,7 +690,11 @@ export default function App() {
   const handleDrawingsChange = useCallback(
     (next: DrawingObject[]) => {
       setDrawings(next);
-      window.localStorage.setItem(drawingStorageKey, JSON.stringify(next));
+      try {
+        window.localStorage.setItem(drawingStorageKey, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors cleanly
+      }
     },
     [drawingStorageKey]
   );
@@ -2383,7 +2407,11 @@ export default function App() {
             customCalendarKey: next.customCalendarKey.trim(),
           };
           setApiConfig(normalized);
-          window.localStorage.setItem(STORAGE_API_KEY, JSON.stringify(normalized));
+          try {
+            window.localStorage.setItem(STORAGE_API_KEY, JSON.stringify(normalized));
+          } catch {
+            // Ignore storage errors cleanly
+          }
           setReloadNonce((n) => n + 1);
         }}
         deviceAlertPrefs={deviceAlertPrefs}

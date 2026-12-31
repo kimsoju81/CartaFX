@@ -74,6 +74,15 @@
               });
             });
           }
+          window.setTimeout(function () {
+            var splash = document.getElementById('scb-splash');
+            if (splash) {
+              splash.classList.add('opacity-0', 'pointer-events-none');
+              window.setTimeout(function () {
+                if (splash && splash.parentNode) splash.remove();
+              }, 350);
+            }
+          }, 3000);
         } catch (e) {}
       })();
     </script>
