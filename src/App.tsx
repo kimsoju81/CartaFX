@@ -973,12 +973,41 @@ export default function App() {
         startCooldown(currentFeedKey, nowMs + cooldownMs);
       }
 
-      // 6. Clear active signal back to NEUTRAL / MENUNGGU ISYARAT BARU
+      // 6. Clear active signal back to NEUTRAL / MENUNGGU ISYARAT BARU while locking last closed summary
+      const resolvedPipSize = getSymbolMeta(symbol).pipSize;
+      const closedPips =
+        prevSignal.entryPrice !== null && resolvedPipSize > 0
+          ? prevSignal.direction === 'BUY'
+            ? (exitPrice - prevSignal.entryPrice) / resolvedPipSize
+            : (prevSignal.entryPrice - exitPrice) / resolvedPipSize
+          : null;
+      const closedReasonTagMs =
+        invalidationCode === 'TP_HIT'
+          ? 'TP'
+          : invalidationCode === 'SL_BREACH'
+          ? 'SL'
+          : invalidationCode === 'MIN_5_PROFIT' ||
+            invalidationCode === 'MIN_5_LOSS' ||
+            invalidationCode === 'EXPIRED'
+          ? 'Tamat 75%'
+          : 'Guard';
+      const closedReasonTagEn =
+        invalidationCode === 'TP_HIT'
+          ? 'TP'
+          : invalidationCode === 'SL_BREACH'
+          ? 'SL'
+          : invalidationCode === 'MIN_5_PROFIT' ||
+            invalidationCode === 'MIN_5_LOSS' ||
+            invalidationCode === 'EXPIRED'
+          ? '75% Exp'
+          : 'Guard';
+
       blockedCandleTimeRef.current = candleTimeToBlock;
       updateTrackedSignal({
         ...prevSignal,
         status: outcome === 'LOSS' ? 'INVALIDATED' : 'EXPIRED',
         direction: null,
+        entryDirection: prevSignal.entryDirection ?? prevSignal.direction,
         tpPrice: null,
         slPrice: null,
         tpPips: null,
@@ -988,6 +1017,12 @@ export default function App() {
         invalidationCode,
         invalidationReasonMs: reasonMs,
         invalidationReasonEn: reasonEn,
+        closedOutcome: outcome,
+        closedPrice: exitPrice,
+        closedPips,
+        closedReasonTagMs,
+        closedReasonTagEn,
+        closedAt: nowMs,
         hasRecordedOutcome: true,
         updatedAt: nowMs,
       });
@@ -1140,11 +1175,18 @@ export default function App() {
         }
 
         // Floating P/L strictly between -4.9 and +4.9 pips -> clear as neutral/expired (no Profit/Loss, no cooldown)
+        const neutralClosedPips =
+          prev.entryPrice !== null && pipSize > 0
+            ? prev.direction === 'BUY'
+              ? (liveBid - prev.entryPrice) / pipSize
+              : (prev.entryPrice - liveAsk) / pipSize
+            : null;
         blockedCandleTimeRef.current = expireBlockCandle;
         updateTrackedSignal({
           ...prev,
           status: 'EXPIRED',
           direction: null,
+          entryDirection: prev.entryDirection ?? prev.direction,
           tpPrice: null,
           slPrice: null,
           tpPips: null,
@@ -1154,6 +1196,12 @@ export default function App() {
           invalidationCode: 'EXPIRED',
           invalidationReasonMs: 'Tamat tempoh (75% rangka masa selesai) — Menunggu isyarat baru',
           invalidationReasonEn: 'Expired (75% timeframe elapsed) — Waiting for new signal',
+          closedOutcome: 'NEUTRAL',
+          closedPrice: exitPrice,
+          closedPips: neutralClosedPips,
+          closedReasonTagMs: 'Tamat 75%',
+          closedReasonTagEn: '75% Exp',
+          closedAt: nowMs,
           updatedAt: nowMs,
         });
         return;
@@ -1255,6 +1303,7 @@ export default function App() {
       signalId,
       status: 'ACTIVE',
       direction: confluenceResult.direction as 'BUY' | 'SELL',
+      entryDirection: confluenceResult.direction as 'BUY' | 'SELL',
       entryPrice: confluenceResult.entryPrice,
       tpPrice: confluenceResult.tpPrice,
       slPrice: confluenceResult.slPrice,
@@ -1269,6 +1318,12 @@ export default function App() {
       invalidationCode: null,
       invalidationReasonMs: null,
       invalidationReasonEn: null,
+      closedOutcome: null,
+      closedPrice: null,
+      closedPips: null,
+      closedReasonTagMs: null,
+      closedReasonTagEn: null,
+      closedAt: null,
       hasRecordedOutcome: false,
       updatedAt: nowMs,
     });
@@ -2054,6 +2109,11 @@ export default function App() {
                   lossCooldownRemainingMs={lossCooldownRemainingMs}
                   nextCandleCloseRemainingMs={nextCandleCloseRemainingMs}
                   spreadPips={spreadPips}
+                  liveMidPrice={
+                    hasFreshCandles && candles.length > 0
+                      ? candles[candles.length - 1].close
+                      : null
+                  }
                 />
               </div>
             </div>

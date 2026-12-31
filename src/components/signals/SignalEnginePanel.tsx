@@ -56,6 +56,7 @@ interface SignalEnginePanelProps {
   lossCooldownRemainingMs?: number;
   nextCandleCloseRemainingMs?: number | null;
   spreadPips?: number;
+  liveMidPrice?: number | null;
 }
 
 const SHORT_INDICATOR_LABELS: Record<CoreSignalId | ScbSignalId, string> = {
@@ -156,6 +157,7 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
   lossCooldownRemainingMs = 0,
   nextCandleCloseRemainingMs = null,
   spreadPips = 0,
+  liveMidPrice = null,
 }) => {
   const t = getTranslations(lang);
   const meta = getSymbolMeta(symbol);
@@ -245,6 +247,46 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
   const displaySlPrice = isSignalActive ? trackedSignal.slPrice : null;
   const displayTpPips = isSignalActive ? trackedSignal.tpPips : null;
   const displaySlPips = isSignalActive ? trackedSignal.slPips : null;
+
+  // 3-Column Live Tracking Row (Entry Price | Live Spread-Adjusted Price | Closed Result)
+  const isShowingLastClosed =
+    !isSignalActive &&
+    trackedSignal !== null &&
+    trackedSignal.closedOutcome !== null &&
+    trackedSignal.closedOutcome !== undefined;
+  const trackedEntryDir: 'BUY' | 'SELL' | null = isSignalActive
+    ? trackedSignal.direction
+    : isShowingLastClosed
+    ? trackedSignal.entryDirection ?? null
+    : null;
+  const trackedEntryPrice: number | null =
+    isSignalActive || isShowingLastClosed ? trackedSignal?.entryPrice ?? null : null;
+  const halfSpreadPrice = spreadPips > 0 ? (spreadPips * meta.pipSize) / 2 : 0;
+  const halfSpreadPipsLabel = Number((spreadPips / 2).toFixed(3)).toString();
+  const liveExitPrice: number | null =
+    liveMidPrice !== null && Number.isFinite(liveMidPrice)
+      ? trackedEntryDir === 'BUY'
+        ? liveMidPrice - halfSpreadPrice
+        : trackedEntryDir === 'SELL'
+        ? liveMidPrice + halfSpreadPrice
+        : liveMidPrice
+      : null;
+  const liveFloatingPips: number | null =
+    isSignalActive &&
+    trackedEntryDir !== null &&
+    trackedEntryPrice !== null &&
+    liveExitPrice !== null &&
+    meta.pipSize > 0
+      ? trackedEntryDir === 'BUY'
+        ? (liveExitPrice - trackedEntryPrice) / meta.pipSize
+        : (trackedEntryPrice - liveExitPrice) / meta.pipSize
+      : null;
+  const formatSignedPips = (pips: number | null): string => {
+    if (pips === null || !Number.isFinite(pips)) return '—';
+    const rounded = Number(pips.toFixed(1));
+    const sign = rounded > 0 ? '+' : '';
+    return `${sign}${rounded.toFixed(1)}p`;
+  };
 
   const directionColorClass =
     displayDirection === 'BUY'
@@ -620,7 +662,7 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
       )}
 
       {/* Main Signal Output Card */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="space-y-2.5">
         {/* Direction, Strict 75% Validity Timer & Invalidation Guard Log */}
         <div
           className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${directionColorClass}`}
@@ -791,8 +833,161 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
           )}
         </div>
 
+        {/* 3-Column Live Tracking Row: Entry Price | Live Price (Spread) | Closed Result */}
+        <div className="grid grid-cols-3 gap-2">
+          {/* Box 1: HARGA MASUK */}
+          <div
+            className={`rounded-lg bg-[#111622] border border-[#1E2638] p-2.5 text-center flex flex-col justify-between gap-1 min-w-0 ${
+              isShowingLastClosed ? 'opacity-80' : ''
+            }`}
+          >
+            <div className="flex items-center justify-center gap-1 min-w-0">
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-slate-400 truncate">
+                {lang === 'ms' ? 'HARGA MASUK' : 'ENTRY PRICE'}
+              </span>
+            </div>
+            <div className="text-xs sm:text-sm font-bold font-mono-tabular text-white truncate">
+              {trackedEntryPrice !== null ? formatPrice(trackedEntryPrice) : '—'}
+            </div>
+            <div className="text-[10px] font-mono-tabular leading-tight truncate">
+              {trackedEntryDir ? (
+                <span
+                  className={
+                    trackedEntryDir === 'BUY' ? 'text-emerald-400/90' : 'text-rose-400/90'
+                  }
+                >
+                  {trackedEntryDir === 'BUY' ? 'BUY (Ask)' : 'SELL (Bid)'}
+                </span>
+              ) : (
+                <span className="text-slate-500">-</span>
+              )}
+              {isShowingLastClosed && (
+                <span className="block text-[9px] text-slate-500">
+                  {lang === 'ms' ? 'Terakhir' : 'Last'}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Box 2: HARGA SEMASA */}
+          <div
+            className={`rounded-lg bg-[#111622] border border-[#1E2638] p-2.5 text-center flex flex-col justify-between gap-1 min-w-0 ${
+              isShowingLastClosed ? 'opacity-80' : ''
+            }`}
+          >
+            <span className="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-slate-400 truncate">
+              {lang === 'ms' ? 'HARGA SEMASA' : 'LIVE PRICE'}
+            </span>
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-xs sm:text-sm font-bold font-mono-tabular text-white truncate">
+                {liveExitPrice !== null ? formatPrice(liveExitPrice) : '—'}
+              </div>
+              {liveFloatingPips !== null && (
+                <div
+                  className={`text-[10px] font-mono-tabular font-semibold leading-none ${
+                    liveFloatingPips >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                  }`}
+                >
+                  {formatSignedPips(liveFloatingPips)}
+                </div>
+              )}
+            </div>
+            <div className="text-[9px] sm:text-[10px] font-mono-tabular text-slate-400 leading-tight truncate">
+              {trackedEntryDir === 'BUY'
+                ? spreadPips > 0
+                  ? `Bid (-${halfSpreadPipsLabel}p)`
+                  : 'Bid (0p)'
+                : trackedEntryDir === 'SELL'
+                ? spreadPips > 0
+                  ? `Ask (+${halfSpreadPipsLabel}p)`
+                  : 'Ask (0p)'
+                : liveMidPrice !== null
+                ? spreadPips > 0
+                  ? `Mid (±${halfSpreadPipsLabel}p)`
+                  : 'Mid'
+                : '-'}
+            </div>
+          </div>
+
+          {/* Box 3: HASIL TUTUP */}
+          <div
+            className={`rounded-lg bg-[#111622] border p-2.5 text-center flex flex-col justify-between gap-1 min-w-0 ${
+              isShowingLastClosed && trackedSignal?.closedOutcome === 'PROFIT'
+                ? 'border-emerald-500/40 bg-emerald-500/5'
+                : isShowingLastClosed && trackedSignal?.closedOutcome === 'LOSS'
+                ? 'border-rose-500/40 bg-rose-500/5'
+                : 'border-[#1E2638]'
+            }`}
+          >
+            <div className="flex items-center justify-center gap-1 min-w-0">
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-slate-400 truncate">
+                {lang === 'ms' ? 'HASIL TUTUP' : 'CLOSED'}
+              </span>
+            </div>
+
+            {isSignalActive ? (
+              <>
+                <div className="text-xs sm:text-sm font-semibold text-blue-300 animate-pulse truncate">
+                  {lang === 'ms' ? 'Aktif...' : 'Active...'}
+                </div>
+                <div className="text-[9px] sm:text-[10px] font-mono-tabular text-slate-500 truncate">
+                  -
+                </div>
+              </>
+            ) : isShowingLastClosed && trackedSignal ? (
+              <>
+                <div className="flex items-center justify-center gap-1 flex-wrap">
+                  <span
+                    className={`px-1.5 py-0.5 rounded border text-[9px] font-mono-tabular font-bold leading-none ${
+                      trackedSignal.closedOutcome === 'PROFIT'
+                        ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                        : trackedSignal.closedOutcome === 'LOSS'
+                        ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
+                        : 'bg-slate-600/30 border-slate-500/50 text-slate-300'
+                    }`}
+                  >
+                    {trackedSignal.closedOutcome}
+                  </span>
+                  {(lang === 'ms'
+                    ? trackedSignal.closedReasonTagMs
+                    : trackedSignal.closedReasonTagEn) && (
+                    <span className="text-[9px] font-medium text-slate-400 truncate">
+                      {lang === 'ms'
+                        ? trackedSignal.closedReasonTagMs
+                        : trackedSignal.closedReasonTagEn}
+                    </span>
+                  )}
+                </div>
+                <div className="leading-tight min-w-0">
+                  <div className="text-[10px] sm:text-[11px] font-bold font-mono-tabular text-slate-100 truncate">
+                    {formatPrice(trackedSignal.closedPrice ?? null)}
+                  </div>
+                  <div
+                    className={`text-[10px] font-mono-tabular font-semibold truncate ${
+                      trackedSignal.closedOutcome === 'PROFIT'
+                        ? 'text-emerald-400'
+                        : trackedSignal.closedOutcome === 'LOSS'
+                        ? 'text-rose-400'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    {formatSignedPips(trackedSignal.closedPips ?? null)}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-xs sm:text-sm font-bold font-mono-tabular text-slate-400">
+                  —
+                </div>
+                <div className="text-[10px] font-mono-tabular text-slate-500">-</div>
+              </>
+            )}
+          </div>
+        </div>
+
         {/* Cadangan TP & Cadangan SL (2-Column Horizontal Grid) */}
-        <div className="grid grid-cols-2 gap-2.5 md:col-span-2 md:gap-3">
+        <div className="grid grid-cols-2 gap-2.5">
           {/* Cadangan TP */}
           <div className="rounded-xl bg-[#111622] border border-[#1E2638] p-3 flex flex-col justify-between gap-2 min-w-0">
             <div className="flex items-center justify-between gap-1.5 min-w-0">

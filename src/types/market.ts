@@ -500,6 +500,7 @@ export interface TrackedSignalState {
   signalId: string | null;
   status: SignalLifecycleStatus;
   direction: 'BUY' | 'SELL' | null;
+  entryDirection?: 'BUY' | 'SELL' | null;
   entryPrice: number | null;
   tpPrice: number | null;
   slPrice: number | null;
@@ -514,6 +515,12 @@ export interface TrackedSignalState {
   invalidationCode: SignalInvalidationCode | null;
   invalidationReasonMs: string | null;
   invalidationReasonEn: string | null;
+  closedOutcome?: 'PROFIT' | 'LOSS' | 'NEUTRAL' | null;
+  closedPrice?: number | null;
+  closedPips?: number | null;
+  closedReasonTagMs?: string | null;
+  closedReasonTagEn?: string | null;
+  closedAt?: number | null;
   hasRecordedOutcome: boolean;
   updatedAt: number;
 }
