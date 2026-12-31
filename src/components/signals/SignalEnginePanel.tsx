@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
   ArrowDownRight,
   ArrowUpRight,
-  CandlestickChart,
   Check,
+  ChevronDown,
   Clock,
   Minus,
   RotateCcw,
@@ -20,6 +20,7 @@ import {
   ScbSignalId,
   SignalOutcomeRecord,
   SignalSelectionConfig,
+  SignalTradingMode,
   Timeframe,
   TrackedSignalState,
   WatchlistSymbolId,
@@ -32,7 +33,9 @@ import {
   DEFAULT_SIGNAL_SELECTION,
   formatValidityCountdown,
   getSignalValidityDurationMs,
+  getTradingModeRequirementLabel,
   SCB_SIGNAL_OPTIONS,
+  SIGNAL_TRADING_MODES,
 } from '../../indicators/signals/confluenceEngine';
 
 interface SignalEnginePanelProps {
@@ -47,7 +50,8 @@ interface SignalEnginePanelProps {
   onChangeSelection: (next: SignalSelectionConfig) => void;
   outcomeRecords: SignalOutcomeRecord[];
   onResetOutcomes: () => void;
-  onOpenChart: () => void;
+  tradingMode: SignalTradingMode;
+  onChangeTradingMode: (next: SignalTradingMode) => void;
   isLossCooldownActive?: boolean;
   lossCooldownRemainingMs?: number;
   spreadPips?: number;
@@ -75,7 +79,8 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
   onChangeSelection,
   outcomeRecords,
   onResetOutcomes,
-  onOpenChart,
+  tradingMode,
+  onChangeTradingMode,
   isLossCooldownActive = false,
   lossCooldownRemainingMs = 0,
   spreadPips = 0,
@@ -83,6 +88,30 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
   const t = getTranslations(lang);
   const meta = getSymbolMeta(symbol);
   const accuracy = calculateSignalAccuracyStats(outcomeRecords, timeframe);
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const modeMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!modeMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (modeMenuRef.current && !modeMenuRef.current.contains(e.target as Node)) {
+        setModeMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModeMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [modeMenuOpen]);
+
+  const activeModeMeta =
+    SIGNAL_TRADING_MODES.find((m) => m.id === tradingMode) || SIGNAL_TRADING_MODES[0];
+  const modeRequirementLabel = getTradingModeRequirementLabel(tradingMode, lang);
 
   const toggleCore = (id: CoreSignalId) => {
     const exists = selection.core.includes(id);
@@ -242,14 +271,91 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
             <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
             <span>{t.resetSelectionBtn}</span>
           </button>
-          <button
-            type="button"
-            onClick={onOpenChart}
-            className="min-h-[38px] px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <CandlestickChart className="w-3.5 h-3.5" />
-            <span>{t.openChartCta}</span>
-          </button>
+
+          {/* Trading Mode Dropdown Selector (Scalper | Risky | Intraday) */}
+          <div ref={modeMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setModeMenuOpen((open) => !open)}
+              aria-haspopup="listbox"
+              aria-expanded={modeMenuOpen}
+              aria-label={lang === 'ms' ? 'Mod Dagangan' : 'Trading Mode'}
+              className="min-h-[38px] px-3 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/60 text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            >
+              <span>{activeModeMeta.label}</span>
+              <span className="text-[10px] font-mono-tabular text-blue-300">
+                {activeModeMeta.thresholdExpr}
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-blue-300 transition-transform ${
+                  modeMenuOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {modeMenuOpen && (
+              <div
+                role="listbox"
+                aria-label={lang === 'ms' ? 'Pilih Mod Dagangan' : 'Select Trading Mode'}
+                className="absolute right-0 mt-1.5 w-56 sm:w-60 max-w-[calc(100vw-2rem)] rounded-xl bg-[#111622] border border-[#253047] shadow-2xl overflow-hidden z-30 divide-y divide-[#1E2638]/70"
+              >
+                {SIGNAL_TRADING_MODES.map((modeOption) => {
+                  const isSelected = modeOption.id === tradingMode;
+                  return (
+                    <button
+                      key={modeOption.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        onChangeTradingMode(modeOption.id);
+                        setModeMenuOpen(false);
+                      }}
+                      className={`w-full px-3 py-2.5 text-left flex items-start justify-between gap-2.5 transition-colors ${
+                        isSelected
+                          ? 'bg-blue-600/20 hover:bg-blue-600/25'
+                          : 'hover:bg-[#161C2C]'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2 min-w-0">
+                        <span
+                          className={`mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 border ${
+                            isSelected
+                              ? 'bg-blue-600 border-blue-400 text-white'
+                              : 'bg-[#0B0E14] border-[#2A354D] text-transparent'
+                          }`}
+                        >
+                          <Check className="w-2.5 h-2.5" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`text-xs font-semibold ${
+                                isSelected ? 'text-white' : 'text-slate-100'
+                              }`}
+                            >
+                              {modeOption.label}
+                            </span>
+                            {modeOption.id === 'scalper' && (
+                              <span className="px-1.5 py-0.2 rounded bg-blue-500/20 border border-blue-400/40 text-[9px] font-semibold text-blue-300">
+                                {lang === 'ms' ? 'Lalai' : 'Default'}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[10px] text-slate-400 leading-snug mt-0.5">
+                            {lang === 'ms' ? modeOption.descMs : modeOption.descEn}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-mono-tabular font-semibold text-blue-300 shrink-0 mt-0.5">
+                        {modeOption.thresholdExpr}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -492,11 +598,9 @@ export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
                 : `${result.agreeCount} / ${result.totalSelected} ${t.signalAgreeSuffix}`}
             </span>
             {hasCandles && (
-              <span className="text-[11px] opacity-80">
+              <span className="text-[11px] opacity-85">
                 B:{result.buyCount} · S:{result.sellCount} · N:{result.neutralCount} ·{' '}
-                {lang === 'ms'
-                  ? `Perlu ≥${result.requiredAgreeCount} (0 lawan)`
-                  : `Need ≥${result.requiredAgreeCount} (0 opp)`}
+                <span className="text-blue-300 font-semibold">{modeRequirementLabel}</span>
               </span>
             )}
           </div>

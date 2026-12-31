@@ -8,6 +8,7 @@ import {
   NewsGuardStatus,
   ScbSignalId,
   SignalSelectionConfig,
+  SignalTradingMode,
   SignalVoteDirection,
   WatchlistSymbolId,
 } from '../../types/market';
@@ -97,6 +98,70 @@ export const DEFAULT_SIGNAL_SELECTION: SignalSelectionConfig = {
   core: ['ma', 'rsi'],
   scb: ['pivotH1', 'caReS'],
 };
+
+export interface TradingModeMeta {
+  id: SignalTradingMode;
+  label: string;
+  minAgree: number;
+  thresholdExpr: string;
+  descMs: string;
+  descEn: string;
+}
+
+export const SIGNAL_TRADING_MODES: TradingModeMeta[] = [
+  {
+    id: 'scalper',
+    label: 'Scalper',
+    minAgree: 4,
+    thresholdExpr: '>3 (≥4)',
+    descMs: 'Seimbang & lalai — perlu >3 (≥4) penunjuk setuju',
+    descEn: 'Balanced default — requires >3 (≥4) agreeing indicators',
+  },
+  {
+    id: 'risky',
+    label: 'Risky',
+    minAgree: 3,
+    thresholdExpr: '>2 (≥3)',
+    descMs: 'Lebih agresif — perlu >2 (≥3) penunjuk setuju',
+    descEn: 'More aggressive — requires >2 (≥3) agreeing indicators',
+  },
+  {
+    id: 'intraday',
+    label: 'Intraday',
+    minAgree: 5,
+    thresholdExpr: '>4 (≥5)',
+    descMs: 'Ketat & konservatif — perlu >4 (≥5) penunjuk setuju',
+    descEn: 'Strict & conservative — requires >4 (≥5) agreeing indicators',
+  },
+];
+
+export function getRequiredAgreeCountForMode(mode: SignalTradingMode): number {
+  switch (mode) {
+    case 'risky':
+      return 3;
+    case 'intraday':
+      return 5;
+    case 'scalper':
+    default:
+      return 4;
+  }
+}
+
+export function getTradingModeRequirementLabel(
+  mode: SignalTradingMode,
+  lang: 'ms' | 'en'
+): string {
+  const prefix = lang === 'ms' ? 'Perlu' : 'Need';
+  switch (mode) {
+    case 'risky':
+      return `${prefix} >2 (≥3)`;
+    case 'intraday':
+      return `${prefix} >4 (≥5)`;
+    case 'scalper':
+    default:
+      return `${prefix} >3 (≥4)`;
+  }
+}
 
 const CORE_OPT_MAP = new Map(CORE_SIGNAL_OPTIONS.map((o) => [o.id, o]));
 const SCB_OPT_MAP = new Map(SCB_SIGNAL_OPTIONS.map((o) => [o.id, o]));
@@ -862,10 +927,13 @@ export function evaluateConfluenceSignals(params: {
   selection: SignalSelectionConfig;
   calendarEvents: CalendarEvent[];
   spreadPips?: number;
+  tradingMode?: SignalTradingMode;
   nowMs?: number;
 }): ConfluenceSignalResult {
   const { candles, symbol, settings, selection, calendarEvents } = params;
   const spreadPips = Number.isFinite(params.spreadPips) ? Math.max(0, params.spreadPips ?? 0) : 0;
+  const tradingMode: SignalTradingMode = params.tradingMode ?? 'scalper';
+  const requiredAgreeCount = getRequiredAgreeCountForMode(tradingMode);
   const nowMs = params.nowMs ?? Date.now();
   const newsGuard = evaluateNewsGuard(calendarEvents, symbol, nowMs);
 
@@ -902,7 +970,7 @@ export function evaluateConfluenceSignals(params: {
       atrPips: null,
       votes: [],
       newsGuard,
-      requiredAgreeCount: Math.ceil((coreCount + scbCount) * 0.8),
+      requiredAgreeCount,
       opposingCount: 0,
       rrRatio: null,
       filterReasonCode: null,
@@ -925,8 +993,6 @@ export function evaluateConfluenceSignals(params: {
   const sellCount = votes.filter((v) => v.vote === 'SELL').length;
   const neutralCount = votes.filter((v) => v.vote === 'NEUTRAL').length;
   const totalSelected = votes.length;
-  // Strict conservative rule: >= 80% agreement (4/4, 4/5, 5/6) with ZERO opposing votes
-  const requiredAgreeCount = Math.ceil(totalSelected * 0.8);
 
   let direction: SignalVoteDirection = 'NEUTRAL';
   let agreeCount = neutralCount;
@@ -956,8 +1022,8 @@ export function evaluateConfluenceSignals(params: {
       agreeCount = Math.max(buyCount, sellCount);
       opposingCount = 0;
       filterReasonCode = 'LOW_CONFLUENCE';
-      filterReasonMs = `Ditapis: Konsensus belum capai ${requiredAgreeCount}/${totalSelected} (≥80%)`;
-      filterReasonEn = `Filtered: Consensus below ${requiredAgreeCount}/${totalSelected} (≥80%)`;
+      filterReasonMs = `Ditapis: Konsensus belum capai ${requiredAgreeCount}/${totalSelected} (${getTradingModeRequirementLabel(tradingMode, 'ms')})`;
+      filterReasonEn = `Filtered: Consensus below ${requiredAgreeCount}/${totalSelected} (${getTradingModeRequirementLabel(tradingMode, 'en')})`;
     }
   }
 

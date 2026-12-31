@@ -32,6 +32,7 @@ import {
   SignalOutcomeHistoryByTf,
   SignalOutcomeRecord,
   SignalSelectionConfig,
+  SignalTradingMode,
   Timeframe,
   TrackedSignalState,
   WatchlistSymbolId,
@@ -114,6 +115,7 @@ const STORAGE_LAYOUT_KEY = 'cartafx_layout_v1';
 const STORAGE_SIGNAL_SELECTION_KEY = 'cartafx_signal_selection_v1';
 const STORAGE_SIGNAL_OUTCOMES_KEY = 'cartafx_signal_outcomes_v1';
 const STORAGE_LOSS_COOLDOWNS_KEY = 'cartafx_loss_cooldowns_v1';
+const STORAGE_TRADING_MODE_KEY = 'cartafx_trading_mode_v1';
 const STORAGE_DEVICE_ALERTS_KEY = 'cartafx_device_alerts_v1';
 const STORAGE_SPREAD_KEY = 'cartafx_spread_v1';
 
@@ -331,6 +333,18 @@ export default function App() {
     readLossCooldownsStorage()
   );
   const lossCooldownsRef = useRef<Record<string, number>>(lossCooldowns);
+  const [tradingMode, setTradingMode] = useState<SignalTradingMode>(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_TRADING_MODE_KEY);
+      if (saved === 'scalper' || saved === 'risky' || saved === 'intraday') {
+        return saved;
+      }
+      return 'scalper';
+    } catch {
+      return 'scalper';
+    }
+  });
+  const prevTradingModeRef = useRef<SignalTradingMode>(tradingMode);
   const blockedCandleTimeRef = useRef<number | null>(null);
   const lastObservedClosedCandleTimeRef = useRef<number | null>(null);
   const prevSignalContextRef = useRef<string>('');
@@ -389,6 +403,14 @@ export default function App() {
       // Ignore quota errors cleanly
     }
   }, [spreadPips]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_TRADING_MODE_KEY, tradingMode);
+    } catch {
+      // Ignore quota errors cleanly
+    }
+  }, [tradingMode]);
 
   useEffect(() => {
     window.localStorage.setItem(STORAGE_CORE_IND_KEY, JSON.stringify(coreIndicators));
@@ -816,9 +838,10 @@ export default function App() {
         selection: signalSelection,
         calendarEvents,
         spreadPips,
+        tradingMode,
         nowMs,
       }),
-    [closedCandles, symbol, coreIndicators, signalSelection, calendarEvents, spreadPips, nowMs]
+    [closedCandles, symbol, coreIndicators, signalSelection, calendarEvents, spreadPips, tradingMode, nowMs]
   );
 
   // Strict lifecycle engine: candle-close entry + >=80% confluence + 1.5x R:R + 75% validity
@@ -856,10 +879,31 @@ export default function App() {
     // (NOT counted as LOSS), while preserving persisted post-LOSS cooldown timers!
     if (prevSignalContextRef.current !== signalContextKey) {
       prevSignalContextRef.current = signalContextKey;
+      prevTradingModeRef.current = tradingMode;
       blockedCandleTimeRef.current = null;
       lastObservedClosedCandleTimeRef.current = null;
       updateTrackedSignal(null);
       return;
+    }
+
+    // Switching Trading Mode immediately re-evaluates any active signal against the new threshold;
+    // if agreement count no longer meets the new threshold, revert cleanly to NEUTRAL (NOT counted as LOSS).
+    if (prevTradingModeRef.current !== tradingMode) {
+      prevTradingModeRef.current = tradingMode;
+      const activePrev = trackedSignalRef.current;
+      if (activePrev && activePrev.status === 'ACTIVE' && activePrev.direction) {
+        const stillQualifies =
+          confluenceResult.isValidSelection &&
+          (activePrev.direction === 'BUY'
+            ? confluenceResult.buyCount >= confluenceResult.requiredAgreeCount &&
+              confluenceResult.sellCount === 0
+            : confluenceResult.sellCount >= confluenceResult.requiredAgreeCount &&
+              confluenceResult.buyCount === 0);
+        if (!stillQualifies) {
+          updateTrackedSignal(null);
+          return;
+        }
+      }
     }
 
     if (!hasFreshCandles || candles.length < 2) {
@@ -1102,6 +1146,7 @@ export default function App() {
     symbol,
     timeframe,
     spreadPips,
+    tradingMode,
     nowMs,
   ]);
 
@@ -1845,7 +1890,8 @@ export default function App() {
                   onChangeSelection={setSignalSelection}
                   outcomeRecords={signalOutcomes[timeframe] || []}
                   onResetOutcomes={() => handleResetTimeframeOutcomes(timeframe)}
-                  onOpenChart={() => handleSelectCenterTab('chart')}
+                  tradingMode={tradingMode}
+                  onChangeTradingMode={setTradingMode}
                   isLossCooldownActive={isLossCooldownActive}
                   lossCooldownRemainingMs={lossCooldownRemainingMs}
                   spreadPips={spreadPips}

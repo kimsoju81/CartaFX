@@ -429,6 +429,8 @@ export interface SignalSelectionConfig {
 
 export type SignalVoteDirection = 'BUY' | 'SELL' | 'NEUTRAL';
 
+export type SignalTradingMode = 'scalper' | 'risky' | 'intraday';
+
 export interface IndicatorSignalVote {
   id: CoreSignalId | ScbSignalId;
   group: 'core' | 'scb';
