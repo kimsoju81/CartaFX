@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ms" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Strategi Carta Bogel (SCB) — CartaFX Terminal</title>
+    <meta name="description" content="Terminal carta Forex & kripto masa nyata dengan penunjuk teknikal, 22 strategi SCB, enjin isyarat pertemuan, kalendar ekonomi, dan Buku SCB luar talian." />
+    <meta name="theme-color" content="#0B0E14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SCB Carta" />
+    <meta property="og:title" content="Strategi Carta Bogel (SCB) — CartaFX Terminal" />
+    <meta property="og:description" content="Terminal carta Forex & kripto masa nyata dengan penunjuk teknikal, 22 strategi SCB, kalendar ekonomi, dan Buku SCB luar talian." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/screenshots/scb-desktop.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-startup-image" href="/splash-scb.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#0B0E14] text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+    <!-- Branded Splash Screen (fades out automatically once app mounts — instant offline!) -->
+    <div
+      id="scb-splash"
+      class="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-[#0B0E14] transition-opacity duration-300"
+      aria-label="Strategi Carta Bogel (SCB)"
+    >
+      <img
+        src="/pwa-512x512.png"
+        alt="Strategi Carta Bogel (SCB)"
+        width="128"
+        height="128"
+        class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl shadow-2xl object-cover"
+      />
+      <div class="text-center space-y-1 px-4">
+        <div class="text-lg sm:text-xl font-bold tracking-tight text-white">
+          Strategi Carta Bogel
+        </div>
+        <div class="text-xs font-semibold tracking-wide text-amber-400">
+          (SCB) · CartaFX Terminal
+        </div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script>
+      (function () {
+        try {
+          if ('caches' in window) {
+            caches.keys().then(function (keys) {
+              keys.forEach(function (k) {
+                if (k.indexOf('scb-cartafx-v1') === 0) caches.delete(k);
+              });
+            });
+          }
+          if ('serviceWorker' in navigator) {
+            var reloadOnce = function () {
+              if (sessionStorage.getItem('scb_sw_reloaded_v2')) return;
+              sessionStorage.setItem('scb_sw_reloaded_v2', '1');
+              window.location.reload();
+            };
+            navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
+            navigator.serviceWorker.addEventListener('message', function (e) {
+              if (e.data && e.data.type === 'SCB_SW_UPDATED') reloadOnce();
+            });
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (r) {
+                r.update().catch(function () {});
+              });
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

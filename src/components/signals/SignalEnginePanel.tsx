@@ -1,0 +1,767 @@
+import React from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
+  CandlestickChart,
+  Check,
+  Clock,
+  Minus,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldX,
+} from 'lucide-react';
+import {
+  ConfluenceSignalResult,
+  CoreSignalId,
+  Language,
+  ScbSignalId,
+  SignalOutcomeRecord,
+  SignalSelectionConfig,
+  Timeframe,
+  TrackedSignalState,
+  WatchlistSymbolId,
+} from '../../types/market';
+import { getTranslations } from '../../i18n/translations';
+import { getSymbolMeta } from '../../services/marketFeed';
+import {
+  calculateSignalAccuracyStats,
+  CORE_SIGNAL_OPTIONS,
+  DEFAULT_SIGNAL_SELECTION,
+  formatValidityCountdown,
+  getSignalValidityDurationMs,
+  SCB_SIGNAL_OPTIONS,
+} from '../../indicators/signals/confluenceEngine';
+
+interface SignalEnginePanelProps {
+  lang: Language;
+  symbol: WatchlistSymbolId;
+  timeframe: Timeframe;
+  hasCandles: boolean;
+  confluenceResult: ConfluenceSignalResult;
+  trackedSignal: TrackedSignalState | null;
+  nowMs: number;
+  selection: SignalSelectionConfig;
+  onChangeSelection: (next: SignalSelectionConfig) => void;
+  outcomeRecords: SignalOutcomeRecord[];
+  onResetOutcomes: () => void;
+  onOpenChart: () => void;
+  isLossCooldownActive?: boolean;
+  lossCooldownRemainingMs?: number;
+  spreadPips?: number;
+}
+
+function formatClockTime(timestampMs: number | null, lang: Language): string {
+  if (timestampMs === null || !Number.isFinite(timestampMs)) return '—';
+  return new Intl.DateTimeFormat(lang === 'ms' ? 'ms-MY' : 'en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(new Date(timestampMs));
+}
+
+export const SignalEnginePanel: React.FC<SignalEnginePanelProps> = ({
+  lang,
+  symbol,
+  timeframe,
+  hasCandles,
+  confluenceResult: result,
+  trackedSignal,
+  nowMs,
+  selection,
+  onChangeSelection,
+  outcomeRecords,
+  onResetOutcomes,
+  onOpenChart,
+  isLossCooldownActive = false,
+  lossCooldownRemainingMs = 0,
+  spreadPips = 0,
+}) => {
+  const t = getTranslations(lang);
+  const meta = getSymbolMeta(symbol);
+  const accuracy = calculateSignalAccuracyStats(outcomeRecords, timeframe);
+
+  const toggleCore = (id: CoreSignalId) => {
+    const exists = selection.core.includes(id);
+    if (exists) {
+      onChangeSelection({
+        ...selection,
+        core: selection.core.filter((item) => item !== id),
+      });
+    } else if (selection.core.length < 3) {
+      onChangeSelection({
+        ...selection,
+        core: [...selection.core, id],
+      });
+    }
+  };
+
+  const toggleScb = (id: ScbSignalId) => {
+    const exists = selection.scb.includes(id);
+    if (exists) {
+      onChangeSelection({
+        ...selection,
+        scb: selection.scb.filter((item) => item !== id),
+      });
+    } else if (selection.scb.length < 3) {
+      onChangeSelection({
+        ...selection,
+        scb: [...selection.scb, id],
+      });
+    }
+  };
+
+  const coreCount = selection.core.length;
+  const scbCount = selection.scb.length;
+  const coreValid = coreCount >= 2 && coreCount <= 3;
+  const scbValid = scbCount >= 2 && scbCount <= 3;
+
+  const isSignalActive =
+    trackedSignal?.status === 'ACTIVE' &&
+    (trackedSignal.direction === 'BUY' || trackedSignal.direction === 'SELL') &&
+    trackedSignal.expiresAt !== null &&
+    nowMs < trackedSignal.expiresAt;
+
+  const displayDirection: 'BUY' | 'SELL' | 'NEUTRAL' = isSignalActive
+    ? trackedSignal.direction!
+    : 'NEUTRAL';
+
+  const durationMs = trackedSignal?.durationMs || getSignalValidityDurationMs(timeframe);
+  const remainingMs =
+    isSignalActive && trackedSignal?.expiresAt !== null
+      ? Math.max(0, trackedSignal.expiresAt - nowMs)
+      : 0;
+  const progressPct =
+    isSignalActive && durationMs > 0
+      ? Math.max(0, Math.min(100, (remainingMs / durationMs) * 100))
+      : 0;
+
+  // TP/SL cleared to null whenever signal is NOT actively valid
+  const displayTpPrice = isSignalActive ? trackedSignal.tpPrice : null;
+  const displaySlPrice = isSignalActive ? trackedSignal.slPrice : null;
+  const displayTpPips = isSignalActive ? trackedSignal.tpPips : null;
+  const displaySlPips = isSignalActive ? trackedSignal.slPips : null;
+
+  const directionColorClass =
+    displayDirection === 'BUY'
+      ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300'
+      : displayDirection === 'SELL'
+      ? 'border-rose-500/50 bg-rose-500/10 text-rose-300'
+      : trackedSignal?.status === 'INVALIDATED'
+      ? 'border-amber-500/40 bg-[#141A28] text-slate-300'
+      : 'border-[#253047] bg-[#141A28] text-slate-300';
+
+  const progressBarColor =
+    displayDirection === 'BUY'
+      ? progressPct < 20
+        ? 'bg-amber-400'
+        : 'bg-[#22c55e]'
+      : displayDirection === 'SELL'
+      ? progressPct < 20
+        ? 'bg-amber-400'
+        : 'bg-[#ef4444]'
+      : 'bg-slate-600';
+
+  const cooldownActive = isLossCooldownActive || lossCooldownRemainingMs > 0;
+  const cooldownCountdownText = formatValidityCountdown(lossCooldownRemainingMs);
+
+  const validityStatusText = isSignalActive
+    ? t.signalStatusActive
+    : trackedSignal?.status === 'INVALIDATED'
+    ? (lang === 'ms' ? trackedSignal.invalidationReasonMs : trackedSignal.invalidationReasonEn) ||
+      t.signalCancelledConfluence
+    : cooldownActive
+    ? lang === 'ms'
+      ? 'Isyarat baharu dikunci sementara selepas LOSS'
+      : 'New signals temporarily locked after LOSS'
+    : result.filterReasonCode === 'LOW_RR'
+    ? (lang === 'ms' ? result.filterReasonMs : result.filterReasonEn) ||
+      'Ditapis: Nisbah R:R rendah'
+    : trackedSignal?.status === 'EXPIRED'
+    ? (lang === 'ms' ? trackedSignal.invalidationReasonMs : trackedSignal.invalidationReasonEn) ||
+      t.signalStatusExpired
+    : result.filterReasonCode && result.isValidSelection
+    ? (lang === 'ms' ? result.filterReasonMs : result.filterReasonEn) || t.signalStatusIdle
+    : t.signalStatusIdle;
+
+  const validityStatusTone = isSignalActive
+    ? 'text-emerald-300'
+    : trackedSignal?.invalidationCode === 'TP_HIT'
+    ? 'text-[#22c55e]'
+    : trackedSignal?.status === 'INVALIDATED'
+    ? 'text-rose-300'
+    : result.filterReasonCode === 'LOW_RR' || cooldownActive
+    ? 'text-amber-300'
+    : trackedSignal?.status === 'EXPIRED'
+    ? 'text-amber-300'
+    : 'text-slate-400';
+
+  const plBadgeClass =
+    accuracy.tone === 'green'
+      ? 'bg-[#22c55e]/15 border-[#22c55e]/50 text-[#22c55e]'
+      : accuracy.tone === 'amber'
+      ? 'bg-amber-500/15 border-amber-400/50 text-amber-300'
+      : accuracy.tone === 'red'
+      ? 'bg-[#ef4444]/15 border-[#ef4444]/50 text-[#ef4444]'
+      : 'bg-[#161C2C] border-[#253047] text-slate-300';
+
+  const formatPrice = (price: number | null) =>
+    price !== null && Number.isFinite(price) ? price.toFixed(meta.decimals) : '—';
+
+  return (
+    <div className="h-full overflow-y-auto terminal-scroll bg-[#0B0E14] p-3 sm:p-5 space-y-4">
+      {/* Header Context Bar */}
+      <div className="rounded-xl bg-[#111622] border border-[#1E2638] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Activity className="w-4 h-4 text-blue-400 shrink-0" />
+            <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
+              {t.signalEngineTitle}
+            </h2>
+            <span className="px-2 py-0.5 rounded bg-[#161C2C] border border-[#253047] text-[11px] font-mono-tabular font-semibold text-blue-300 whitespace-nowrap">
+              {meta.displaySymbol} · {timeframe}
+            </span>
+            {result.currentPrice !== null && (
+              <span className="px-2 py-0.5 rounded bg-[#0B0E14] border border-[#1E2638] text-[11px] font-mono-tabular font-semibold text-slate-200 whitespace-nowrap">
+                {formatPrice(result.currentPrice)}
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-slate-400">{t.signalEngineSubtitle}</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => onChangeSelection(DEFAULT_SIGNAL_SELECTION)}
+            className="min-h-[38px] px-3 rounded-lg bg-[#161C2C] hover:bg-[#1E2638] border border-[#253047] text-xs font-medium text-slate-200 flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
+            <span>{t.resetSelectionBtn}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenChart}
+            className="min-h-[38px] px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <CandlestickChart className="w-3.5 h-3.5" />
+            <span>{t.openChartCta}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Minimalist Signal Accuracy (%PL) Performance Table (Rolling FIFO per Timeframe) */}
+      <div className="rounded-xl bg-[#111622] border border-[#1E2638] overflow-hidden">
+        <div className="px-3.5 py-2 border-b border-[#1E2638] bg-[#0F141F] flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate">
+              {t.plTableTitle}
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-[#161C2C] border border-[#253047] text-[10px] font-mono-tabular font-semibold text-blue-300 shrink-0">
+              {timeframe}
+            </span>
+            <span
+              className={`px-1.5 py-0.5 rounded border text-[10px] font-mono-tabular font-semibold whitespace-nowrap shrink-0 ${
+                spreadPips > 0
+                  ? 'bg-white/10 border-white/25 text-white'
+                  : 'bg-[#161C2C] border-[#253047] text-slate-400'
+              }`}
+            >
+              {spreadPips > 0 ? `${t.spreadActiveBadge}: ${spreadPips} pip` : t.spreadOffBadge}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onResetOutcomes}
+            disabled={accuracy.total === 0}
+            title={t.plResetTitle}
+            aria-label={t.plResetTitle}
+            className="min-h-[26px] px-2 rounded border border-[#253047] bg-[#161C2C] hover:bg-[#1E2638] text-[10px] font-medium text-slate-400 hover:text-white flex items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>{t.plResetBtn}</span>
+          </button>
+        </div>
+
+        <div className="overflow-x-auto no-scrollbar">
+          <table className="w-full text-center border-collapse">
+            <thead>
+              <tr className="border-b border-[#1E2638]/70 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <th className="py-1.5 px-2 font-medium">{t.plColProfit}</th>
+                <th className="py-1.5 px-2 font-medium">{t.plColLoss}</th>
+                <th className="py-1.5 px-2 font-medium">{t.plColAccuracy}</th>
+                <th className="py-1.5 px-2 font-medium">{t.plColRecord}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="font-mono-tabular text-sm sm:text-base">
+                <td className="py-2 px-2 font-bold text-[#22c55e]">{accuracy.profitCount}</td>
+                <td className="py-2 px-2 font-bold text-[#ef4444]">{accuracy.lossCount}</td>
+                <td className="py-2 px-2">
+                  <span
+                    className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded border text-xs sm:text-sm font-bold ${plBadgeClass}`}
+                  >
+                    {accuracy.winRateLabel}
+                  </span>
+                </td>
+                <td className="py-2 px-2 text-xs sm:text-sm font-semibold text-slate-200 whitespace-nowrap">
+                  {accuracy.total} / {accuracy.maxLimit}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* Thin dual-color horizontal progress bar (Green = Profit %, Red = Loss %) */}
+        <div className="px-3.5 pb-2.5 pt-0.5">
+          <div className="h-1.5 w-full rounded-full bg-[#1E2638] overflow-hidden flex">
+            {accuracy.total > 0 && (
+              <>
+                <div
+                  className="h-full bg-[#22c55e] transition-[width] duration-300"
+                  style={{ width: `${accuracy.winRatePct}%` }}
+                />
+                <div
+                  className="h-full bg-[#ef4444] transition-[width] duration-300"
+                  style={{ width: `${accuracy.lossRatePct}%` }}
+                />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Automatic News Guard Banner */}
+      {result.newsGuard.active && result.newsGuard.event && (
+        <div className="rounded-xl border border-amber-500/60 bg-amber-500/10 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs sm:text-sm font-bold text-amber-200">
+                  {t.newsGuardTitle}: {result.newsGuard.event.currency} —{' '}
+                  {result.newsGuard.event.event}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-[10px] font-mono-tabular font-bold text-amber-200 uppercase whitespace-nowrap">
+                  {t.cautiousNewsBadge}
+                </span>
+              </div>
+              <p className="text-xs text-amber-100/90 font-mono-tabular">
+                {result.newsGuard.phase === 'PRE_NEWS'
+                  ? `${t.newsGuardPreBody} ${result.newsGuard.countdownLabel}`
+                  : `${t.newsGuardPostBody} (${result.newsGuard.countdownLabel})`}{' '}
+                — {t.newsGuardRiskNote}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Strict 2–3 Validation Blocker Alert */}
+      {!result.isValidSelection && (
+        <div className="rounded-xl border border-rose-500/50 bg-rose-500/10 p-3.5 flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="space-y-0.5 text-xs">
+            <p className="font-semibold text-rose-200">
+              {lang === 'ms' ? result.validationErrorMs : result.validationErrorEn}
+            </p>
+            <p className="text-rose-200/80">{t.validationIncompleteMsg}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Main Signal Output Card */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {/* Direction, Strict 75% Validity Timer & Invalidation Guard Log */}
+        <div
+          className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${directionColorClass}`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-wider font-semibold opacity-80">
+              {t.signalDirectionLabel}
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {isSignalActive && trackedSignal?.isLateChasing && (
+                <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/60 text-[10px] font-semibold text-amber-200 flex items-center gap-1 whitespace-nowrap">
+                  <AlertTriangle className="w-3 h-3 text-amber-300 shrink-0" />
+                  <span>{t.signalLateWarningBadge}</span>
+                </span>
+              )}
+              {result.newsGuard.cautiousMode && (
+                <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-[10px] font-semibold text-amber-200 whitespace-nowrap">
+                  {t.cautiousNewsBadge}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {displayDirection === 'BUY' ? (
+              <ArrowUpRight className="w-7 h-7 text-[#22c55e] shrink-0" />
+            ) : displayDirection === 'SELL' ? (
+              <ArrowDownRight className="w-7 h-7 text-[#ef4444] shrink-0" />
+            ) : (
+              <Minus className="w-7 h-7 text-slate-400 shrink-0" />
+            )}
+            <div className="text-lg sm:text-xl font-bold tracking-tight font-mono-tabular leading-tight">
+              {!hasCandles
+                ? '—'
+                : displayDirection === 'NEUTRAL'
+                ? t.signalWaitingNew
+                : displayDirection}
+            </div>
+          </div>
+
+          {/* 75% Validity Timestamps & Live Countdown */}
+          <div className="rounded-lg bg-[#0B0E14]/60 border border-white/10 p-2.5 space-y-2">
+            <div className="grid grid-cols-3 gap-2 text-[10px] font-mono-tabular">
+              <div>
+                <span className="block text-slate-400">{t.signalGeneratedAtLabel}</span>
+                <span className="font-semibold text-slate-100">
+                  {isSignalActive ? formatClockTime(trackedSignal.signalTimestamp, lang) : '—'}
+                </span>
+              </div>
+              <div>
+                <span className="block text-slate-400">{t.signalExpiresAtLabel}</span>
+                <span className="font-semibold text-slate-100">
+                  {isSignalActive ? formatClockTime(trackedSignal.expiresAt, lang) : '—'}
+                </span>
+              </div>
+              <div className="text-right">
+                <span className="block text-slate-400">{t.signalRemainingLabel}</span>
+                <span
+                  className={`font-bold ${
+                    isSignalActive
+                      ? progressPct < 20
+                        ? 'text-amber-300'
+                        : displayDirection === 'BUY'
+                        ? 'text-[#22c55e]'
+                        : 'text-[#ef4444]'
+                      : 'text-slate-400'
+                  }`}
+                >
+                  {isSignalActive ? formatValidityCountdown(remainingMs) : '00:00'}
+                </span>
+              </div>
+            </div>
+
+            {/* Shrinking Horizontal Progress Bar */}
+            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${progressBarColor}`}
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+
+            {/* Status Kesahihan Log Line */}
+            <div className="flex items-start gap-1.5 text-[11px] leading-snug pt-0.5">
+              {isSignalActive || trackedSignal?.invalidationCode === 'TP_HIT' ? (
+                <ShieldCheck className="w-3.5 h-3.5 text-[#22c55e] shrink-0 mt-0.5" />
+              ) : trackedSignal?.status === 'INVALIDATED' ? (
+                <ShieldX className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+              ) : trackedSignal?.status === 'EXPIRED' ? (
+                <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+              ) : (
+                <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+              )}
+              <span className="min-w-0">
+                <span className="text-slate-400 font-medium">{t.signalValidityStatusLabel}: </span>
+                <span className={`font-semibold ${validityStatusTone}`}>{validityStatusText}</span>
+              </span>
+            </div>
+
+            {cooldownActive && !isSignalActive && (
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-amber-500/15 border border-amber-400/50 text-[11px] font-mono-tabular font-semibold text-amber-200">
+                <Clock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>
+                  {lang === 'ms'
+                    ? `Menyejuk (Cooldown): ${cooldownCountdownText} selepas LOSS`
+                    : `Cooldown: ${cooldownCountdownText} after LOSS`}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs font-mono-tabular">
+            <span className="font-semibold">
+              {!hasCandles
+                ? t.signalWaitingData
+                : `${result.agreeCount} / ${result.totalSelected} ${t.signalAgreeSuffix}`}
+            </span>
+            {hasCandles && (
+              <span className="text-[11px] opacity-80">
+                B:{result.buyCount} · S:{result.sellCount} · N:{result.neutralCount} ·{' '}
+                {lang === 'ms'
+                  ? `Perlu ≥${result.requiredAgreeCount} (0 lawan)`
+                  : `Need ≥${result.requiredAgreeCount} (0 opp)`}
+              </span>
+            )}
+          </div>
+          {hasCandles && !isSignalActive && (
+            <div className="text-[10px] text-slate-400 flex items-center justify-between gap-2">
+              <span>
+                {cooldownActive
+                  ? lang === 'ms'
+                    ? `Rehat ${timeframe === '1m' || timeframe === '5m' ? 2 : 1} lilin selepas LOSS`
+                    : `${timeframe === '1m' || timeframe === '5m' ? 2 : 1}-candle cooldown after LOSS`
+                  : lang === 'ms'
+                  ? 'Disahkan pada penutupan lilin · Min R:R 1:1.5'
+                  : 'Confirmed on candle close · Min R:R 1:1.5'}
+              </span>
+              {result.filterReasonCode === 'LOW_RR' && result.rrRatio !== null && (
+                <span className="text-amber-300 font-mono-tabular shrink-0">
+                  1:{result.rrRatio.toFixed(2)}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Cadangan TP */}
+        <div className="rounded-xl bg-[#111622] border border-[#1E2638] p-4 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+              {t.suggestedTpLabel}
+            </span>
+            <span className="text-[11px] font-mono-tabular font-semibold text-emerald-400">
+              {displayTpPips !== null ? `+${displayTpPips} pips` : '—'}
+            </span>
+          </div>
+          <div className="text-2xl font-bold font-mono-tabular text-white">
+            {formatPrice(displayTpPrice)}
+          </div>
+          <div className="text-[11px] text-slate-400 pt-2 border-t border-[#1E2638] flex items-center justify-between gap-2">
+            <span>
+              {result.newsGuard.active && displayTpPips !== null
+                ? t.newsGuardCappedNote
+                : result.atrPips !== null
+                ? `ATR: ${result.atrPips.toFixed(1)} pips`
+                : t.signalWaitingData}
+            </span>
+            {isSignalActive && (
+              <span className="font-mono-tabular text-slate-300 shrink-0">
+                {trackedSignal.progressToTpPct}% → TP
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Cadangan SL */}
+        <div className="rounded-xl bg-[#111622] border border-[#1E2638] p-4 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+              {t.suggestedSlLabel}
+            </span>
+            <span className="text-[11px] font-mono-tabular font-semibold text-rose-400">
+              {displaySlPips !== null ? `-${displaySlPips} pips` : '—'}
+            </span>
+          </div>
+          <div className="text-2xl font-bold font-mono-tabular text-white">
+            {formatPrice(displaySlPrice)}
+          </div>
+          <div className="text-[11px] text-slate-400 font-mono-tabular pt-2 border-t border-[#1E2638] flex items-center justify-between gap-2">
+            <span>
+              {displayTpPips !== null && displaySlPips !== null && displaySlPips > 0
+                ? `R:R ≈ 1 : ${(displayTpPips / displaySlPips).toFixed(2)}`
+                : 'R:R —'}
+            </span>
+            {isSignalActive && trackedSignal.entryPrice !== null && (
+              <span className="text-slate-300 shrink-0">
+                @ {formatPrice(trackedSignal.entryPrice)}
+                {spreadPips > 0 && (
+                  <span className="text-slate-500 ml-1">
+                    ({trackedSignal.direction === 'BUY' ? 'Ask' : 'Bid'})
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Selected Indicator Vote Breakdown */}
+      {result.votes.length > 0 && (
+        <div className="rounded-xl bg-[#111622] border border-[#1E2638] overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-[#1E2638] bg-[#0F141F] flex items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              {t.breakdownTitle}
+            </h3>
+            <div className="flex items-center gap-2 text-[11px] font-mono-tabular">
+              <span className={coreValid ? 'text-emerald-400' : 'text-amber-400'}>
+                {t.coreCounterPrefix}: {coreCount}/3 {t.selectedCounterLabel}
+              </span>
+              <span className="text-slate-600">·</span>
+              <span className={scbValid ? 'text-emerald-400' : 'text-amber-400'}>
+                {t.scbCounterPrefix}: {scbCount}/3 {t.selectedCounterLabel}
+              </span>
+            </div>
+          </div>
+          <div className="divide-y divide-[#1E2638]/70">
+            {result.votes.map((v) => {
+              const voteBadge =
+                v.vote === 'BUY'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                  : v.vote === 'SELL'
+                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                  : 'bg-slate-700/30 text-slate-300 border-slate-600/50';
+              return (
+                <div
+                  key={`${v.group}_${v.id}`}
+                  className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-1.5 py-0.5 rounded bg-[#161C2C] border border-[#253047] text-[10px] font-mono-tabular uppercase text-slate-300">
+                        {v.group === 'core' ? t.coreCounterPrefix : t.scbCounterPrefix}
+                      </span>
+                      <span className="text-xs font-semibold text-white">
+                        {lang === 'ms' ? v.nameMs : v.nameEn}
+                      </span>
+                      <span className="text-[10px] font-mono-tabular text-slate-500">
+                        [{v.recommendedTf}]
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      {lang === 'ms' ? v.reasonMs : v.reasonEn}
+                    </p>
+                  </div>
+                  <span
+                    className={`self-start sm:self-center shrink-0 px-2.5 py-1 rounded border text-[11px] font-mono-tabular font-bold ${voteBadge}`}
+                  >
+                    {v.vote}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Two Separate Multi-Select Sections (Strict 2–3 Validation) */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 pb-4">
+        {/* Section 1: Penunjuk Teras (10) */}
+        <section className="rounded-xl bg-[#111622] border border-[#1E2638] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#1E2638] bg-[#0F141F] flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs sm:text-sm font-bold text-white">
+                {t.signalCoreSectionTitle}
+              </h3>
+              <p className="text-[11px] text-slate-400">{t.validationRuleNote}</p>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded border text-[11px] font-mono-tabular font-semibold whitespace-nowrap ${
+                coreValid
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                  : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+              }`}
+            >
+              {t.coreCounterPrefix}: {coreCount}/3 {t.selectedCounterLabel}
+            </span>
+          </div>
+          <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {CORE_SIGNAL_OPTIONS.map((opt) => {
+              const checked = selection.core.includes(opt.id);
+              const disabled = !checked && coreCount >= 3;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => toggleCore(opt.id)}
+                  className={`min-h-[46px] px-3 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors ${
+                    checked
+                      ? 'bg-blue-600/15 border-blue-500/60 text-white'
+                      : disabled
+                      ? 'bg-[#0B0E14]/50 border-[#1E2638] text-slate-500 opacity-45 cursor-not-allowed'
+                      : 'bg-[#0B0E14] border-[#1E2638] text-slate-300 hover:border-[#2F3B57] hover:text-white'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium truncate">
+                      {lang === 'ms' ? opt.nameMs : opt.nameEn}
+                    </div>
+                    <div className="text-[10px] font-mono-tabular text-slate-500">
+                      TF: {opt.recommendedTf}
+                    </div>
+                  </div>
+                  <span
+                    className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${
+                      checked
+                        ? 'bg-blue-600 border-blue-500 text-white'
+                        : 'bg-[#111622] border-[#2A354D]'
+                    }`}
+                  >
+                    {checked && <Check className="w-3.5 h-3.5" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Section 2: Penunjuk SCB (22) */}
+        <section className="rounded-xl bg-[#111622] border border-[#1E2638] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#1E2638] bg-[#0F141F] flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs sm:text-sm font-bold text-white">
+                {t.signalScbSectionTitle}
+              </h3>
+              <p className="text-[11px] text-slate-400">{t.validationRuleNote}</p>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded border text-[11px] font-mono-tabular font-semibold whitespace-nowrap ${
+                scbValid
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                  : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+              }`}
+            >
+              {t.scbCounterPrefix}: {scbCount}/3 {t.selectedCounterLabel}
+            </span>
+          </div>
+          <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {SCB_SIGNAL_OPTIONS.map((opt) => {
+              const checked = selection.scb.includes(opt.id);
+              const disabled = !checked && scbCount >= 3;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => toggleScb(opt.id)}
+                  className={`min-h-[46px] px-3 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors ${
+                    checked
+                      ? 'bg-blue-600/15 border-blue-500/60 text-white'
+                      : disabled
+                      ? 'bg-[#0B0E14]/50 border-[#1E2638] text-slate-500 opacity-45 cursor-not-allowed'
+                      : 'bg-[#0B0E14] border-[#1E2638] text-slate-300 hover:border-[#2F3B57] hover:text-white'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium truncate">
+                      {lang === 'ms' ? opt.nameMs : opt.nameEn}
+                    </div>
+                    <div className="text-[10px] font-mono-tabular text-slate-500">
+                      TF: {opt.recommendedTf}
+                    </div>
+                  </div>
+                  <span
+                    className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 ${
+                      checked
+                        ? 'bg-blue-600 border-blue-500 text-white'
+                        : 'bg-[#111622] border-[#2A354D]'
+                    }`}
+                  >
+                    {checked && <Check className="w-3.5 h-3.5" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};

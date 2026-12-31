@@ -1,0 +1,797 @@
+[
+  {
+    "id": "bab-01-pengenalan",
+    "chapterNumber": 1,
+    "title": "PENGENALAN (JUDIKAH AKU? & ASAS DAGANGAN)",
+    "category": "Asas & Psikologi",
+    "pageRef": "m.s. 5–7",
+    "content": "JUDIKAH AKU?\nTak kira apa kaedah, teknikal, strategi dan ramalan, pokok pangkalnya niat kemudian kita harus tahu ke mana pasaran hendak pergi selepas ini. Ada yang berkata, e-forex ialah sebuah mesin judi kerana tiga perkara:\n1. Tak tahu apa benda pun padahal ada ilmu — penunjuk digerakkan oleh tren, berita, fundamental dan sentimen. Tren terhenti pada hari Sabtu dan Ahad!\n2. Buka Pesanan Jual Beli Serentak — memasang tempahan serentak jual dan beli tanpa ilmu dianggap salah oleh sesetengah broker tetapi jalan penyelesaiannya ialah memansuhkan salah satu tempahan sebaik sahaja pasaran memicu tempahan pertama.\n3. Bukan Melabur Jangka Masa Pendek Atau Panjang — pelaburan mata wang asing ada risiko kerugian (High risk, high return). Sentiasa ingat bahawa pentingnya kita menentukan kerugian dan keuntungan kita dengan nisbah 1:2 atau 1:3.\n\nPENGENALAN\nSaya telah berada dalam pasaran ekuiti dan pasaran forex selama enam tahun. Saya belajar bahawa dagangan mata wang asing bukan untuk orang-orang yang goyah dan mudah putus asa. Kita harus diuji dan berdisiplin untuk mengikuti strategi dan melaksanakan rancangan masa hadapan. Keputusan masuk berniaga mesti tepat dan risiko kurang rugi dikurangkan.\n\nLebih lima tahun menonton graf dengan penunjuk yang berbeza, purata bergerak dan lain-lain, saya mula rasa pergerakan demi pergerakan pasaran terutamanya EURUSD, pasangan Jepun dan pasangan Paun bergerak dengan purata tertentu.\n\nAmbillah mana-mana strategi yang kita rasakan serasi dengan kita, tetapi cubalah kesemuanya terlebih dahulu selama sebulan dengan akaun demo. Belum cuba belum tahu. Jika ditanya, saya selalu guna apa? Saya pasti menjawab Fibonacci sebagai panduan menetapkan untung rugi dan SoNaR sebagai tambahan kepada kajian tren. Itu pun selepas saya kuasai semua teknik!\n\nSaya suka jika penetapan kerugian dibuat kurang dari keuntungan manakala keuntungan mestilah selalunya 20 pip (poin ikut peratus) keuntungan melainkan ada isyarat bahawa boleh mengutip lebih 30 pip (poin ikut peratus). Jika anda rasa 20 pip tidak cukup besar, maka besarkanlah saiz lot atau membuat kemasukan pesanan jual/beli yang banyak.",
+    "keyRules": [
+      "Tentukan nisbah kerugian dan keuntungan sekurang-kurangnya 1:2 atau 1:3 sebelum masuk pasaran.",
+      "Mansuhkan salah satu pesanan tangguh sebaik sahaja pasaran memicu tempahan pertama (elak perjudian dua hala).",
+      "Uji setiap strategi di akaun demo sekurang-kurangnya selama sebulan sebelum akaun sebenar.",
+      "Gunakan Fibonacci sebagai panduan menetapkan untung rugi serta SoNaR untuk kajian tren."
+    ],
+    "formulas": [
+      "Saiz 0.01 = 20 pip = $1.40",
+      "(Saiz 0.01 = 20 pip) x 5 tempahan = $7.00",
+      "Saiz 0.10 = 20 pip = $14.00"
+    ]
+  },
+  {
+    "id": "bab-02-sasaran-keuntungan",
+    "chapterNumber": 2,
+    "title": "SASARAN KEUNTUNGAN",
+    "category": "Asas & Psikologi",
+    "pageRef": "m.s. 8–9",
+    "content": "Pengambilan untung dengan dua cara sama ada dengan tetapan Ambil Untung (Take Profit) atau dengan cara manual dengan menekan Tutup Pesanan (Close Order's Button). Berikut ialah keuntungan yang dicadangkan bagi kebanyakan mata wang dunia dan bergantung pada risiko kewangan dan pengurusan kewangan individu:\n\n• M1: Pip Minimum 2 | Pip Maksimum 5 | Pip Kebiasaan Diambil 3\n• M5: Pip Minimum 7 | Pip Maksimum 15 | Pip Kebiasaan Diambil 7\n• M15: Pip Minimum 10 | Pip Maksimum 20 | Pip Kebiasaan Diambil 10\n• M30: Pip Minimum 10 | Pip Maksimum 70 | Pip Kebiasaan Diambil 15\n• H1: Pip Minimum 10 | Pip Maksimum 100 | Pip Kebiasaan Diambil 20\n• H4: Pip Minimum 15 | Pip Maksimum 200 | Pip Kebiasaan Diambil 30\n• D1: Pip Minimum 20 | Pip Maksimum 300 | Pip Kebiasaan Diambil 50\n• W1: Pip Minimum 100 | Pip Maksimum 400 | Pip Kebiasaan Diambil 100\n\nNilai pip maksimum bergantung kepada jenis pasangan mata wang. Semakin banyak potensi pip, semakin besar jumlah pip kebiasaan diambil atau semakin kecil dari yang dicadangkan.",
+    "keyRules": [
+      "Tetapkan Ambil Untung (TP) atau tutup secara manual mengikut rangka masa dagangan.",
+      "Rangka masa M15 disasarkan 10–20 pip (kebiasaan 10 pip); H1 disasarkan 10–100 pip (kebiasaan 20 pip); H4 kebiasaan 30 pip; D1 kebiasaan 50 pip."
+    ],
+    "formulas": [
+      "M1: 2–5p (Biasa 3p) | M5: 7–15p (Biasa 7p) | M15: 10–20p (Biasa 10p)",
+      "M30: 10–70p (Biasa 15p) | H1: 10–100p (Biasa 20p) | H4: 15–200p (Biasa 30p)",
+      "D1: 20–300p (Biasa 50p) | W1: 100–400p (Biasa 100p)"
+    ]
+  },
+  {
+    "id": "bab-03-senioriti-broker",
+    "chapterNumber": 3,
+    "title": "SENIORITI BROKER",
+    "category": "Asas & Psikologi",
+    "pageRef": "m.s. 10–11",
+    "content": "Mungkin sesetengah kita tak ambil kisah siapa senior atau siapa yang ditubuhkan dahulu, kerana ada yang berdagang dengan sesebuah broker itu kerana syor oleh kenalan, kerana berkursus dengan Pengenal Broker (Introducing Broker atau singkatannya IB) dan mungkin kerana broker itu tersohor.\n\nJadual Senioriti Broker (Panduan Sahaja):\n1. HY Market (1977), 2. iForex (1996), 3. Swiss Quote (1996), 4. FX Primus (1996), 5. FXCM (1996), 6. Oanda (2001), 7. Easy Forex (2001), 8. Forex.com (2001), 9. FXDD (2002), 10. Alpari (2004), 11. Dukascopy (2004), 12. Lite Forex (2005), 13. FXPro (2006), 14. MFX (2006), 15. Avatrade (2006), 16. eToro (2006), 17. Instaforex (2007), 18. ACFX (2007), 19. HotForex (2008), 20. Exness (2008), 21. Mayzus (2008), 22. FBS (2009), 23. IkoFX (2009), 24. XM (2009), 25. Plus 500 (2009), 26. Markets.com (2009), 27. XTrade (2010), 28. Amana Capital (2010), 29. FX Citizen (2010), 30. Pepperstone (2010), 31. Mocaz (2011), 32. OctaFX (2011), 33. JustForex (2012), 34. FXTM (2012), 35. Trade360 (2013), 36. Tickmill (2014).\n\nSoalannya, adakah broker berkomplot dalam pakatan sulit (scam) atau kita yang tidak membaca terma dan syarat (T&C), Soalan Lazim Ditanya (FAQ) dan info-info tambahan setiap broker di dalam laman web mereka?",
+    "keyRules": [
+      "Sentiasa semak Terma & Syarat (T&C), FAQ, peraturan lindung nilai dan dasar berita setiap broker sebelum mendeposit modal.",
+      "Semak tahun penubuhan dan kawal selia broker secara bebas."
+    ],
+    "formulas": []
+  },
+  {
+    "id": "bab-04-waktu-pasaran",
+    "chapterNumber": 4,
+    "title": "WAKTU PASARAN",
+    "category": "Asas & Psikologi",
+    "pageRef": "m.s. 12–13",
+    "content": "Waktu pasaran dibuka adalah berbeza di dalam setahun sebanyak dua kali kerana faktor cuaca (musim sejuk dan musim panas). Perlu diketahui oleh setiap pedagang akan masa-masa dan waktu pasaran dibuka dan ditutup. Perlu juga tahu bilakah pasaran mula aktif. Waktu Malaysia bermula 5.00 pagi (00:00 waktu carta).\n\n• Bulan November hingga Februari:\n  - Jepun: 03:00 - 11:59 waktu carta (08:00 pagi - 04:59 petang MYT)\n  - London: 10:00 - 18:59 waktu carta (03:00 petang - 11:59 malam MYT)\n  - Amerika: 15:00 - 23:59 waktu carta (08:00 malam - 04:59 pagi MYT)\n\n• Bulan Mac hingga Bulan Oktober:\n  - Jepun: 02:00 - 10:59 waktu carta (07:00 pagi - 03:59 petang MYT)\n  - London: 09:00 - 17:59 waktu carta (02:00 petang - 10:59 malam MYT)\n  - Amerika: 14:00 - 22:59 waktu carta (07:00 malam - 03:59 pagi MYT)\n\nPentingkah tajuk waktu pasaran dibuka dan ditutup? Ya, kerana ia mempengaruhi pengurusan masa dan pengurusan kewangan kita. Dengan mengetahui waktu pasaran dibuka, kita tahu bilakah hendak masuk kedudukan dagangan jurang dan pada pukul berapakah letusan kembar tiga akan berlaku.\n\nBagi akaun bukan Islamik atau jenis akaun bukan bertukar (non-swap), cas akan dikenakan jika membiarkan akaun berjaga malam (overnight) dan tidak menghentikan dagangan pada hari Sabtu dan Ahad mengikut masa carta.",
+    "keyRules": [
+      "Jam 00:00 waktu carta bersamaan 05:00 pagi waktu Malaysia (MYT).",
+      "Kenali pertukaran jadual dua kali setahun (Nov–Feb vs Mac–Okt) untuk sesi Jepun, London, dan Amerika.",
+      "Gunakan akaun Islamik (swap-free) jika memegang posisi melebihi malam (overnight)."
+    ],
+    "formulas": [
+      "Waktu Carta 00:00 = 05:00 AM MYT",
+      "Nov–Feb: Jepun (08:00–17:00 MYT) | London (15:00–00:00 MYT) | US (20:00–05:00 MYT)",
+      "Mac–Okt: Jepun (07:00–16:00 MYT) | London (14:00–23:00 MYT) | US (19:00–04:00 MYT)"
+    ]
+  },
+  {
+    "id": "bab-05-pesanan-belian-jualan",
+    "chapterNumber": 5,
+    "title": "PESANAN BELIAN DAN PESANAN JUALAN",
+    "category": "Asas & Psikologi",
+    "pageRef": "m.s. 14–17",
+    "content": "Apabila membeli mata wang, kita akan membeli dengan harga tanya (ask price) dan sewaktu menjual mata wang, kita akan menjual dengan harga bida (bid price). Di dalam strategi jual beli, terdapat dua cara untuk memesan belian mahu pun jualan:\n\n1. PELAKSANAAN SEGERA (INSTANT EXECUTION)\nSegera melakukan transaksi belian atau jualan dengan alasan:\na. Terlewat masuk pasaran kerana sibuk atau berlaku perubahan tren mengejut akibat khabar angin, pengumuman dasar ekonomi atau bencana alam.\nb. Semasa mengukur data yang dikehendaki, didapati harga sudah berada di garis yang dimahukan.\nc. Melakukan jual beli pantas sebagai seorang pedagang licik (Scalper).\n\n2. PESANAN TANGGUH (PENDING ORDER)\nTerdapat empat jenis pesanan tangguh:\na. Hentian Belian (Buy Stop) — menanti harga keluar ke atas menjauhi garis buka/letusan.\nb. Hentian Jualan (Sell Stop) — menanti harga keluar ke bawah menjauhi garis buka/letusan.\nc. Had Belian (Buy Limit) — batas paling ke bawah bagi belian pada sokongan / Fibonacci ('Beli di akar').\nd. Had Jualan (Sell Limit) — batas paling ke atas untuk jualan pada rintangan / Fibonacci ('Jual di pucuk').",
+    "keyRules": [
+      "Beli pada harga Ask (harga tanya) dan jual pada harga Bid (harga bida).",
+      "Gunakan Buy Stop / Sell Stop untuk menunggang letusan harga (breakout) seperti hentian bas.",
+      "Gunakan Buy Limit / Sell Limit untuk patah balik di garis SoNaR atau Fibonacci ('Jual di pucuk, Beli di akar')."
+    ],
+    "formulas": [
+      "Buy Stop: Pesanan beli di atas harga semasa",
+      "Sell Stop: Pesanan jual di bawah harga semasa",
+      "Buy Limit: Pesanan beli di bawah harga semasa (sokongan)",
+      "Sell Limit: Pesanan jual di atas harga semasa (rintangan)"
+    ]
+  },
+  {
+    "id": "bab-06-dagang-berita",
+    "chapterNumber": 6,
+    "title": "DAGANG BERPANDUKAN BERITA (NEWS TRADING)",
+    "category": "Fundamental & Berita",
+    "pageRef": "m.s. 18–24",
+    "content": "Terdapat dua laman web yang dicadangkan untuk mengetahui berita pasaran semasa iaitu di Forex Factory atau di MyFXbook. Dinasihati hanya mula berdagang ketika berita impak tinggi atau berwarna merah. Inilah ilmu yang dikenali sebagai fundamental.\n\nLangkah Dagangan Berita Risiko Tinggi (10 minit sebelum siaran):\n1. Buka dua pesanan tertangguh iaitu hentian belian (Buy Stop) dan hentian jualan (Sell Stop) dalam lingkungan 10 minit sebelum impak berita pada rangka masa M30.\n2. Kemasukan dagangan pada 10 pip di atas bayang dan di bawah bayang lilin semasa.\n3. Ambil rugi (SL) kedua-dua pesanan pada tempat pesanan bertentangan. Ambil untung (TP) hanya 30 pip hingga 50 pip (walaupun boleh mencecah 100 pip).\n4. Berita datang sama ada menggila (sekejap turun, sekejap naik) atau kenaikan/penurunan stabil.\n\nStrategi NFP & FOMC:\nTerdapat 3 pilihan: (a) Tutup terminal untuk menjauhkan diri; (b) Guna perisian komersial; (c) Masuk pesanan tangguh 10–15 minit sebelum berita dengan jarak 30 pip pada 6 pasangan utama (EURUSD, GBPUSD, AUDUSD, USDJPY, USDCAD, USDCHF), TP 20 pip memadai, dan batalkan pesanan yang tidak aktif.\n\nBerita Berimpak Tinggi Utama:\n1. Non Farm Payroll (NFP): 100–200 pip (Jumaat minggu pertama).\n2. Trade Balance: 70–120 pip (9.30pm MYT).\n3. Interest Rate Statements: > 100 pip.\n4. Durable Goods, PPI, CPI: 50–100 pip.\n5. Ucapan bank pusat & Kadar Pengangguran: 30–100 pip.\n\nHijau = Graf Menaik | Merah = Graf Menurun.",
+    "keyRules": [
+      "Fokus hanya pada berita berimpak tinggi (merah) seperti NFP, FOMC, Kadar Faedah, CPI, PPI, dan Pengangguran.",
+      "Pasang Buy Stop & Sell Stop ±10 pip (M30) 10 minit sebelum berita, SL pada pesanan bertentangan, TP 30–50 pip (atau 20 pip bagi NFP).",
+      "Elakkan berdagang jika tidak sanggup menghadapi keadaan lilin menggila (whipsaw dua hala)."
+    ],
+    "formulas": [
+      "Pesanan Berita M30: Buy Stop = High + 10 pip | Sell Stop = Low - 10 pip",
+      "TP Berita Biasa = 30–50 pip | TP NFP Selamat = 20 pip (atau 10p breakeven 5p)"
+    ]
+  },
+  {
+    "id": "bab-07-bollinger",
+    "chapterNumber": 7,
+    "title": "LINGKARAN BOLINGER (BOLLINGER BAND)",
+    "category": "Penunjuk Teras",
+    "pageRef": "m.s. 25–27",
+    "linkedIndicatorKey": "bb",
+    "content": "Penafian pencipta Bollinger Band, John Bollinger berkata: 'Lingkaran yang terjulur hanya merupakan tanda, bukannya isyarat jual beli. Lingkaran Bollinger bahagian atas bukanlah isyarat menjual manakala yang rendah bukanlah isyarat membeli. Harga semestinya mampu berjalan di mana sama ada di atas atau di bawah lingkaran Bollinger.'\n\nPersediaan bagi kaedah ini:\n1. Lingkaran Bolinger (Bollinger Band, Tempoh 20, Sisihan 2, Close)\n2. Simple Moving Average 20 atau Linear Weight Moving Average 5\n3. Stochastics 14, 3, 3\n4. Carta H4\n\nAturan Masuk:\n• Belian = Apabila lingkaran atas menyentuh lilin diikuti dengan isyarat Stochastics tamat jualan (oversold) atau mengikut arus tuju Stochastics.\n• Jualan = Apabila lingkaran bawah menyentuh lilin diikuti dengan isyarat Stochastics tamat belian (overbought) atau pengesahan SMA 20.\n• Ambil untung atau henti rugi jika lilin menyentuh SMA 20. Mudah sahaja.",
+    "keyRules": [
+      "Gabungkan Bollinger Band (20, 2) bersama SMA 20 / LWMA 5 dan Stochastic (14, 3, 3) pada carta H4.",
+      "Semak arah tuju Stochastic (zon terlebih beli 80 dan terlebih jual 20) sebagai pengesahan.",
+      "Ambil untung (TP) atau henti rugi (SL) apabila lilin menyentuh garis tengah SMA 20."
+    ],
+    "formulas": [
+      "Bollinger Bands: Tempoh = 20, Sisihan Piawai = 2, Sumber = Close",
+      "Penunjuk Gabungan: SMA 20 / LWMA 5 + Stochastic (14, 3, 3)"
+    ]
+  },
+  {
+    "id": "bab-08-macd",
+    "chapterNumber": 8,
+    "title": "MACD DENGAN RANGKA MASA M1, M5 DAN H4",
+    "category": "Penunjuk Teras",
+    "pageRef": "m.s. 28–32",
+    "linkedIndicatorKey": "macd",
+    "content": "Saya menemui tetapan MACD yang mudah dibaca isyaratnya secara tetap pada tempoh masa 4 jam (H4). Saya suka 4 jam sebagai tempoh masa berdagang dengan MACD walaupun rangka masa seminit juga bagus untuk urus niaga pantas oleh peniaga licik (scalper). Dengan 4 jam, tidaklah terpaku ke skrin sepenuh masa.\n\nSaya mendapati bahawa MACD bergerak dengan cara yang tertentu menghasilkan ketepatan 80%. Kadang-kadang apa yang membuatkan hasil lebih baik ialah kesanggupan kita menanti dalam tempoh 4 jam. Mata wang dicadangkan ialah EURAUD.\n\nAturan MACD Utama Buku:\nMACD 5, 13, 2 bermaksud tetapannya Fast EMA 5, Slow EMA 13 dan Signal EMA 2.\n\nCadangan Tetapan Lain:\n- Jangka masa panjang = MACD 30, 60, 30\n- Jangka masa pendek = MACD 12, 26, 5\n- Jangka masa pendek M1 dan M5 sahaja = MACD 12, 26, 9\n- Digandingkan bersama Linear Weight Moving Average 5 (LWMA 5)\n\nBacaan Histogram H4:\n• Tempat mula menjual apabila tren sudah memulakan memberuang (puncak histogram menurun).\n• Tren kekal menglembu selepas memberuang sedikit.\n• Tren berubah mengejut dengan hanya tiga lilin sahaja.\n• Kepala dan bahu: tren menglembu dengan kenaikan secara bertingkat.",
+    "keyRules": [
+      "Tetapan utama SCB pada carta H4 ialah MACD (5, 13, 2) bersama LWMA 5.",
+      "Gunakan MACD (12, 26, 5) atau (12, 26, 9) untuk rangka masa pendek M1/M5 dan (30, 60, 30) untuk jangka panjang.",
+      "Sabar menanti pengesahan bar histogram pada penutupan lilin H4."
+    ],
+    "formulas": [
+      "Lalai SCB H4: Fast EMA = 5, Slow EMA = 13, Signal EMA = 2",
+      "Alternatif: (12, 26, 5) | (12, 26, 9) | (30, 60, 30) + LWMA 5"
+    ]
+  },
+  {
+    "id": "bab-09-ema-alligator",
+    "chapterNumber": 9,
+    "title": "ASAS GERAKAN PURATA EKSPONEN (EMA / ALLIGATOR)",
+    "category": "Penunjuk Teras",
+    "pageRef": "m.s. 33–36",
+    "linkedIndicatorKey": "alligator",
+    "content": "Teknik ini dinamakan strategi GU hebat untuk peniaga antara hari (intraday) dan juga pengatur (swinger), sangat serasi dengan pasangan GBPUSD pada rangka masa 4 jam (H4) dengan D1 sebagai rujukan. Disarankan hanya berniaga pada hari biasa dan bukan hari bencana alam atau berita besar.\n\nPersediaan Tiga Gadis Jelita EMA (4, 13, 50) ditutup (close):\na. EMA 4 - garis hijau (Teeth)\nb. EMA 13 - garis biru (Lips)\nc. EMA 50 - garis merah (Jaws)\nOpsyenal: digandingkan dengan Stochastic (13, 5, 5) atau MACD (5, 13, 2).\n\nBoleh juga menukar tetapan penunjuk Alligator (Bill Williams) dengan:\nJaws period = 50 (Merah), Teeth period = 4 (Hijau), Lips period = 13 (Biru), Shift = 0, Method = Exponential, Apply to = Close.\n\nCaranya ialah:\n1. Masuk BELI (segera atau tertangguh) apabila hijau silang pada merah ATAU biru silang pada merah ke atas.\n2. Masuk JUAL (segera atau tertangguh) apabila merah silang pada hijau ATAU merah silang pada biru (hijau/biru turun melepasi merah).\n3. Berhenti jual beli (EXIT) jika hijau silang pada biru atau biru silang pada hijau.\n\nSasaran untung cadangan ialah 20 pip hingga 50 pip dan maksimum sehingga 150 pip (atau sehingga 300 pip).",
+    "keyRules": [
+      "Gunakan EMA 4 (Hijau), EMA 13 (Biru), dan EMA 50 (Merah) dengan Anjakan 0 pada harga Tutup (Close).",
+      "Masuk BELI apabila Hijau atau Biru menyilang ke atas Merah; masuk JUAL apabila Hijau atau Biru menyilang ke bawah Merah.",
+      "Tutup/keluar posisi apabila Hijau (EMA 4) dan Biru (EMA 13) bersilang sesama sendiri.",
+      "Sasaran untung dicadangkan 20–50 pip hingga maksimum 150 pip pada carta H4."
+    ],
+    "formulas": [
+      "Alligator SCB: Jaws (Merah) = 50 | Lips (Biru) = 13 | Teeth (Hijau) = 4 | Shift = 0 | Method = EMA (Close)",
+      "Gandingan Opsyenal: Stochastic (13, 5, 5) atau MACD (5, 13, 2)"
+    ]
+  },
+  {
+    "id": "bab-10-dagang-jurang",
+    "chapterNumber": 10,
+    "title": "ASAS DAGANG JURANG (GAP TRADING)",
+    "category": "Strategi Jurang & Mingguan",
+    "pageRef": "m.s. 37–40",
+    "linkedIndicatorKey": "gapTrading",
+    "content": "Dagangan jurang umpama pintu yang terbuka dan harus menutupi pintu itu. Hari terbaik untuk dagang jurang ialah hari Isnin apabila pasaran dibuka semula selepas hujung minggu atau cuti perayaan. Namun ingat pesanan John Carter dalam 'Mastering the Trade': 'tidak semua jurang akan ditutupi.'\n\nSyarat & Aturan:\n• Syarat utama buku ialah jurang melebihi 30 pip (John Carter menggunakan julat 10 hingga 70 pip). Jika tidak meletakkan henti rugi, kerugian beratus-ratus pip boleh berlaku.\n• Masuk jual atau beli pada harga pasaran dibuka di lilin pertama (current.open) dan ambil untung (TP) pada harga tutup lilin sebelumnya (prev.close).\n• Henti Rugi (SL) mestilah separuh (/ 2) atau sepertiga (/ 3) daripada jarak nilai jurang.\n\nRumusnya mudah:\n- BELIAN = kemunculan lilin baharu di bawah jurang dari lilin yang sebelumnya (current.open < prev.close).\n- JUALAN = kemunculan lilin baharu di atas jurang dari lilin yang sebelumnya (current.open > prev.close).\n\nPengurusan Risiko:\nSeeloknya gunakan maksimum 10% risiko modal dan kawal saiz lot kerana jarak SL boleh menjadi besar apabila jurang besar berlaku.",
+    "keyRules": [
+      "Kesan jurang harga apabila |Buka Semasa - Tutup Sebelumnya| >= 30 pip (boleh dilaras 10–70 pip).",
+      "BELI jika lilin baharu dibuka di bawah tutup sebelumnya; JUAL jika dibuka di atas tutup sebelumnya.",
+      "Sasaran TP pada harga tutup lilin sebelumnya (tutup jurang), manakala SL ialah 1/2 atau 1/3 daripada saiz jurang."
+    ],
+    "formulas": [
+      "Jarak Jurang = |current.open - prev.close| / pipSize",
+      "Entry = current.open | TP = prev.close",
+      "SL = Jarak Jurang / 2 (atau / 3)"
+    ]
+  },
+  {
+    "id": "bab-11-bar-ahad",
+    "chapterNumber": 11,
+    "title": "BAR AHAD (SUNDAY BAR)",
+    "category": "Strategi Jurang & Mingguan",
+    "pageRef": "m.s. 41–45",
+    "linkedIndicatorKey": "sundayBar",
+    "content": "Digelar Bar Ahad kerana munculnya lilin baharu pada petang Ahad waktu Amerika (sekitar 5.00 petang) sedangkan di Asia adalah pada pukul 5.00 atau 6.00 pagi hari Isnin. Aturan ini khusus untuk pasangan mata wang USDJPY kerana lebih stabil (pasangan lain di atas risiko masing-masing) pada rangka masa D1 / H4.\n\nCara-caranya:\n1. Pada hari Isnin pukul 12 tengah hari waktu Malaysia (setelah lilin Isnin Asia sehingga 11:59 pagi MYT), buka rangka masa D1 atau H4 untuk mengukur ketinggian Tertinggi (T) dan Terendah (R).\n2. Jika ukuran tertinggi dan terendahnya kurang 60 pip, lupakan dagangan Bar Ahad kerana risiko tersentuh dua hentian jual/beli sangat tinggi.\n3. Belian tertangguh (Buy Stop): 10 pip di atas bayang harga tertinggi (T + 10 pip); Henti Rugi (SL) 10 pip di bawah bayang terendah (R - 10 pip).\n4. Jualan tertangguh (Sell Stop): 10 pip di bawah bayang harga terendah (R - 10 pip); Henti Rugi (SL) 10 pip di atas bayang tertinggi (T + 10 pip).\n5. Ambil untung (TP) sekadar 50 pip dan semak keesokan harinya. Segera batalkan pesanan bertentangan setelah salah satu dipicu (elakkan 2 posisi serentak yang dilarang broker).",
+    "keyRules": [
+      "Ukur julat Isnin sesi Asia sehingga 11:59 AM MYT (03:59 UTC) terutamanya bagi pasangan USDJPY.",
+      "Syarat sah: Julat (T - R) mesti >= 60 pip. Jika < 60 pip, papar amaran berisiko.",
+      "Buy Stop di T + 10 pip (SL di R - 10 pip, TP +50 pip); Sell Stop di R - 10 pip (SL di T + 10 pip, TP -50 pip).",
+      "Batalkan pesanan bertentangan sebaik sahaja satu pesanan dipicu."
+    ],
+    "formulas": [
+      "Julat = (T - R) >= 60 pip",
+      "Buy Stop = T + 10 pip | SL = R - 10 pip | TP = Entry + 50 pip",
+      "Sell Stop = R - 10 pip | SL = T + 10 pip | TP = Entry - 50 pip"
+    ]
+  },
+  {
+    "id": "bab-12-asas-fibonacci",
+    "chapterNumber": 12,
+    "title": "ASAS FIBONACCI",
+    "category": "Penunjuk Teras",
+    "pageRef": "m.s. 46–48",
+    "linkedIndicatorKey": "autoFib",
+    "content": "Perlu diketahui bahawa Fibonacci tidak lengkap tanpa nilai tertinggi dan nilai terendah. Dalam pelajaran ini, dua nilai tersebut diperoleh dengan mengkaji carta rangka masa sejam (H1) bagi data carta semalam.\n\nKaedahnya, seret Fibonacci dari nilai tertinggi ke nilai terendah atau sebaliknya. Nilai 50.0 ialah titik tengah iaitu Pivot antara dua nilai itu.\n\nAsas Masuk Jual Beli Dengan Fibonacci:\n• Angka 0.0 mewakili henti rugi tertinggi (Stop Loss).\n• Angka 100.0 ialah ambil untung asas (Take Profit), kebiasaannya sekitar 20 hingga 40 pip.\n• Nilai 50.0 atau 61.8 ialah tempat masuk berniaga secara tertangguh (Buy Stop / Sell Stop).\n• Angka lanjutan seperti 161.8 dan 261.8 digunakan dalam strategi letusan (ABO, LBO, USBO) apabila harga menembusi 100.0.",
+    "keyRules": [
+      "Ukur Tertinggi dan Terendah semalam menggunakan carta H1.",
+      "Aras 50.0 bertindak sebagai Pivot (titik tengah).",
+      "Gunakan paras 50.0 atau 61.8 sebagai titik masuk pesanan dan 100.0 / 161.8 / 261.8 sebagai sasaran keuntungan."
+    ],
+    "formulas": [
+      "Tinggi - Rendah = Julat Pip",
+      "Pivot (50.0) = (Tinggi + Rendah) / 2",
+      "Aras Fibonacci: 0.0 | 23.6 | 38.2 | 50.0 (Pivot) | 61.8 | 100.0 | 161.8 | 261.8"
+    ]
+  },
+  {
+    "id": "bab-13-strategi-pemusatan-pivot",
+    "chapterNumber": 13,
+    "title": "STRATEGI PEMUSATAN H1 (PIVOT)",
+    "category": "Strategi Letusan & Pivot",
+    "pageRef": "m.s. 49–52",
+    "linkedIndicatorKey": "pivotH1",
+    "content": "Kaedah ini memerlukan anda melihat dan mengkaji carta sejam (H1) mana-mana pasangan mata wang seelok-eloknya Asia lawan Barat (sesuai untuk yang tiada masa menghadap skrin sepenuh masa).\n\nRumus Kira-Kira Pivot Standard:\n• PIVOT (P) = (Tertinggi + Terendah + Tutup) / 3\n• Rintangan 1 (R1) = (2 x Pivot) - Terendah\n• Rintangan 2 (R2) = Pivot + (Tertinggi - Terendah)\n• Rintangan 3 (R3) = R1 + (Tertinggi - Terendah)\n• Sokongan 1 (S1) = (2 x Pivot) - Tertinggi\n• Sokongan 2 (S2) = Pivot - (Tertinggi - Terendah)\n• Sokongan 3 (S3) = S1 - (Tertinggi - Terendah)\n\nPerhatian: Jangan keliru antara Pivot [(T+R+Tutup)/3] dengan Median [(T+R)/2].\n\nCara Dagangan:\nTunggu lilin baharu hari ini pada jam 00:00 waktu carta (5:00 pagi waktu Malaysia):\n- Jika lilin baharu dibuka di BAWAH Pivot -> mulakan hari dengan JUALAN.\n- Jika lilin baharu dibuka di ATAS Pivot -> mulakan hari dengan BELIAN.\nSasaran untung sekurang-kurangnya 20 pip sehari/seminggu atau pada paras Fibonacci 100.0, manakala SL di atas Pivot / 61.8.",
+    "keyRules": [
+      "Kira Pivot harian menggunakan Tertinggi, Terendah, dan Harga Tutup hari sebelumnya.",
+      "Semak harga buka lilin pertama hari baharu pada 00:00 waktu carta (05:00 MYT).",
+      "Buka di atas Pivot = Bias BELI; Buka di bawah Pivot = Bias JUAL."
+    ],
+    "formulas": [
+      "P = (High + Low + Close) / 3",
+      "R1 = 2P - Low | R2 = P + (High - Low) | R3 = R1 + (High - Low)",
+      "S1 = 2P - High | S2 = P - (High - Low) | S3 = S1 - (High - Low)"
+    ]
+  },
+  {
+    "id": "bab-14-tiga-letusan",
+    "chapterNumber": 14,
+    "title": "TIGA LETUSAN (TRIPLE BREAK OUT)",
+    "category": "Strategi Letusan & Pivot",
+    "pageRef": "m.s. 53–54",
+    "linkedIndicatorKey": "tripleBreakout",
+    "content": "Dalam strategi pemusatan (pivot), kadangkala keuntungan hanya muncul selepas 10 jam kerana menunggu waktu letusan pasaran. Letusan berlaku ketika GBP, EUR dan CHF memulakan hari bekerja sekitar jam 10:00 waktu carta (3:00 petang MYT) dan merentasi tiga sesi utama: Asia (ABO), London (LBO) dan Amerika (USBO).\n\nTiga Jendela Letusan Utama:\n1. Letusan Asia (ABO): 05:00 – 08:00 MYT\n2. Letusan London (LBO): 10:00 – 13:00 MYT (06:00 – 09:00 waktu carta)\n3. Letusan Amerika (USBO): 17:00 – 19:59 MYT (12:00 – 14:59 waktu carta)\n\nPaten Pengesahan Lilin:\nKenali paten lilin yang menjadi isyarat letusan seperti Tiga Askar Putih (Three White Soldiers - menaik), Tiga Gagak Hitam (Three Black Crows - menurun), Doji, Tukul (Hammer), atau Bintang (Star). Letusan berlaku kerana pasaran baru bermula aktif atau dorongan berita.",
+    "keyRules": [
+      "Pantau tiga tetingkap letusan utama: Asia (ABO), London (LBO), dan Amerika (USBO).",
+      "Perhatikan pengesahan paten lilin berhampiran letusan: Tiga Askar, Tiga Gagak, Doji, Tukul, dan Bintang."
+    ],
+    "formulas": [
+      "ABO: 05:00–08:00 MYT | LBO: 10:00–13:00 MYT | USBO: 17:00–19:59 MYT"
+    ]
+  },
+  {
+    "id": "bab-15-letusan-asia",
+    "chapterNumber": 15,
+    "title": "LETUSAN ASIA (ABO)",
+    "category": "Strategi Letusan & Pivot",
+    "pageRef": "m.s. 55–58",
+    "linkedIndicatorKey": "asianBreakout",
+    "content": "Letusan Asia (Asia Break Out - ABO) merujuk kepada mata wang Yen Jepun (JPY), Dolar New Zealand (NZD) dan Dolar Australia (AUD). Gunakan empat batang lilin H1 pertama hari tersebut (05:00 hingga 08:59 pagi waktu Malaysia) untuk mengukur nilai Tertinggi (T) dan Terendah (R).\n\nSyarat & Aturan:\n• Syarat mula dagang: Nilai julat (bayang tertinggi ditolak bayang terendah) mestilah melebihi 20 pip (>= 20 pip). Jika kurang dari 20 pip, elakkan masuk kerana risiko disapu bayang lilin tinggi.\n• Seret Fibonacci ke atas julat 4 lilin tersebut mengikut arah Pivot hari sebelumnya.\n• Masuk pesanan di paras 100.0 (Buy Stop atau Sell Stop ikut bias Pivot).\n• Ambil Untung (TP) pada paras lanjutan Fibonacci 161.8.\n• Henti Rugi (SL) ditetapkan pada paras 50.0 (Pivot kotak).\n\nBerdasarkan jadual ujian buku, ABO mampu menjana anggaran 110 pip sebulan jika mematuhi penapis julat minimum 20 pip.",
+    "keyRules": [
+      "Khusus untuk pasangan JPY, NZD, dan AUD pada rangka masa H1.",
+      "Ambil 4 lilin H1 pertama (05:00–08:00 MYT) untuk dapatkan Tertinggi (T) dan Terendah (R).",
+      "Penapis minimum: (T - R) mesti >= 20 pip.",
+      "Masuk di aras 100.0 mengikut arah Pivot, TP di 161.8, dan SL di 50.0."
+    ],
+    "formulas": [
+      "Julat ABO = (High_4H1 - Low_4H1) >= 20 pip",
+      "Entry = Fib 100.0 | TP = Fib 161.8 | SL = Fib 50.0"
+    ]
+  },
+  {
+    "id": "bab-16-letusan-london",
+    "chapterNumber": 16,
+    "title": "LETUSAN LONDON (LBO)",
+    "category": "Strategi Letusan & Pivot",
+    "pageRef": "m.s. 59–61",
+    "linkedIndicatorKey": "londonBreakout",
+    "content": "Letusan London (London Break Out - LBO) merujuk kepada mata wang sekitar Eropah terutamanya Paun Sterling (GBP), Euro (EUR) dan Swiss Franc (CHF). Sangat menarik apabila digabungkan bersama dagangan berita.\n\nAturan Masa & Fibonacci:\n• Cari Pivot hari sebelumnya dari pukul 05:00 pagi hingga 05:00 pagi (10:00 pagi hingga 10:00 pagi waktu Malaysia).\n• Seret nilai Tertinggi (T) dan Terendah (R) bagi 4 batang lilin H1 dari jam 06:00 hingga 09:00 waktu carta (11:00 pagi – 02:59 petang MYT) untuk pesanan pada jam 10:00 waktu carta.\n• Syarat sah: Julat empat lilin mestilah >= 20 pip. Jika kurang dari 20 pip, jangan masuk kerana bayang lilin mudah menyapu SL.\n• Masuk pesanan di paras 100.0, SL di paras 0.0 (atau 50.0), dan TP di paras 161.8 atau 261.8 (jika jarak ke 161.8 kurang dari 10 pip, sasarkan 261.8).",
+    "keyRules": [
+      "Khusus untuk pasangan Eropah: GBP, EUR, dan CHF.",
+      "Kira T dan R bagi 4 lilin H1 dari 06:00–09:59 waktu carta.",
+      "Penapis julat minimum (T - R) >= 20 pip.",
+      "Masuk di 100.0 pada jam 10:00 waktu carta, SL di 0.0, TP di 161.8 atau 261.8."
+    ],
+    "formulas": [
+      "Julat LBO = (T - R) >= 20 pip",
+      "Entry = 100.0 | SL = 0.0 | TP1 = 161.8 | TP2 = 261.8"
+    ]
+  },
+  {
+    "id": "bab-17-letusan-amerika",
+    "chapterNumber": 17,
+    "title": "LETUSAN AMERIKA (USBO)",
+    "category": "Strategi Letusan & Pivot",
+    "pageRef": "m.s. 62–64",
+    "linkedIndicatorKey": "usBreakout",
+    "content": "Letusan Amerika (US Break Out - USBO) merujuk kepada mata wang sekitar Amerika iaitu Dolar Amerika (USD) dan Dolar Kanada (CAD). Kali ini bukan empat lilin, tetapi hanya 3 lilin sahaja ('Laksamana Do Re Me').\n\nAturan Masa & Syarat:\n• Tangkap 3 lilin H1 dari jam 12:00 hingga 14:59 waktu carta (bersamaan 5:00 petang hingga 7:59 malam waktu Malaysia).\n• Syarat mula dagang: Nilai julat tertinggi ke terendah mestilah melebihi 15 pip (>= 15 pip), bukan 20 pip seperti ABO atau LBO.\n• Cari pivot pada masa terkini kotak tersebut (50.0) kerana gangguan dua letusan besar terdahulu telah berlaku.\n• Masuk pesanan tangguh (Buy Stop / Sell Stop) di paras 100.0 pada pukul 15:00 waktu carta.\n• Boleh buka dua posisi: TP1 pada paras 161.8 dan TP2 pada paras 261.8, dengan SL di 0.0 atau 50.0. Jangan tamak — 20 pip sudah memadai!",
+    "keyRules": [
+      "Khusus untuk pasangan USD dan CAD.",
+      "Ambil 3 lilin H1 pada 12:00–14:59 waktu carta (17:00–19:59 MYT).",
+      "Syarat julat minimum >= 15 pip.",
+      "Masuk di 100.0 pada 15:00 waktu carta; TP1 di 161.8, TP2 di 261.8, SL di 0.0 / 50.0."
+    ],
+    "formulas": [
+      "Julat USBO = (T - R) >= 15 pip (3 lilin H1: 12:00–14:59 carta)",
+      "Entry = 100.0 | TP1 = 161.8 | TP2 = 261.8 | SL = 0.0 atau 50.0"
+    ]
+  },
+  {
+    "id": "bab-18-strategi-posisi",
+    "chapterNumber": 18,
+    "title": "STRATEGI POSISI YANG AMPUH",
+    "category": "Strategi Harian & Posisi",
+    "pageRef": "m.s. 65–66",
+    "content": "Posisi (Position) atau kedudukan kita dalam pasaran melebihi sehari tanpa mempedulikan graf. Kelebihan strategi posisi ialah 'pasang dan tinggal' dan tidak perlu menyibukkan diri dengan menghadap carta atau mengambil berat akan berita-berita kewangan semasa. Tidak perlu asas SoNaR, Fibonacci, atau penunjuk yang rumit.\n\nDisarankan menggunakan akaun bertukar bebas faedah (swap-free) yang ditawarkan sesetengah broker sebagai akaun Islamik kerana tanpa kemudahan tersebut, kita akan dikenakan cas berjaga malam (overnight swap).",
+    "keyRules": [
+      "Konsep 'pasang dan tinggal' berasaskan pesanan harian/mingguan tanpa perlu menghadap carta sepanjang masa.",
+      "Wajib gunakan akaun bebas swap (akaun Islamik) untuk pegangan melebihi sehari."
+    ],
+    "formulas": []
+  },
+  {
+    "id": "bab-19-senandung-semalam",
+    "chapterNumber": 19,
+    "title": "KAEDAH SENANDUNG SEMALAM",
+    "category": "Strategi Harian & Posisi",
+    "pageRef": "m.s. 67–69",
+    "linkedIndicatorKey": "senandungSemalam",
+    "content": "Mata wang dicadangkan ialah GBPUSD dengan rangka masa D1 dan W1. Kadar kerugian seminggu maksimum dua kali sahaja.\n\nCaranya:\na. Ambil harga tertinggi semalam (T) dan harga terendah semalam (R) dan tandakan dengan garisan lintang.\nb. Masuk pasaran secara pesanan tertunda di mana T dijadikan sebagai Hentian Belian (Buy Stop) dan R sebagai Hentian Jualan (Sell Stop).\nc. Dari garisan kemasukan tempahan tadi, ambil untung (TP) maksimum 25 pip sahaja.\nd. Henti rugi (SL) bagi jualan diletakkan di T (garis Buy Stop), manakala SL bagi belian diletakkan di R (garis Sell Stop).\ne. Kelemahan kaedah ini ialah jarak SL boleh menjadi besar (50 hingga 300 pip) berbanding TP 20–25 pip.",
+    "keyRules": [
+      "Disarankan untuk GBPUSD pada carta D1 atau W1.",
+      "Buy Stop di Tertinggi Semalam (T) dengan TP +25 pip dan SL di R.",
+      "Sell Stop di Terendah Semalam (R) dengan TP -25 pip dan SL di T."
+    ],
+    "formulas": [
+      "Buy Stop = T | TP = T + 25 pip | SL = R",
+      "Sell Stop = R | TP = R - 25 pip | SL = T"
+    ]
+  },
+  {
+    "id": "bab-20-kaedah-150",
+    "chapterNumber": 20,
+    "title": "KAEDAH 150",
+    "category": "Strategi Harian & Posisi",
+    "pageRef": "m.s. 70–72",
+    "linkedIndicatorKey": "kaedah150",
+    "content": "Mata wang dicadangkan ialah GBPJPY dengan rangka masa D1 dan W1 sebagai rujukan. Kadar kerugian seminggu maksimum tiga kali sahaja jika berlaku gangguan banyak berita.\n\nCaranya:\na. Cari nilai pip (N) melalui hasil Tertinggi (T) semalam ditolak dengan Terendah (R) semalam. Jika N >= 150 pip, kaedah ini disahkan dan boleh diteruskan. Elakkan jika N < 150 pip.\nb. Darabkan nilai N dengan 30% (0.3 x N) untuk mendapatkan jarak kemasukan (E).\nc. Masuk pasaran dari harga Buka lilin baharu hari ini:\n   i. Hentian Belian (Buy Stop) = Harga Buka Lilin Baharu + E\n   ii. Hentian Jualan (Sell Stop) = Harga Buka Lilin Baharu - E\nd. Jadikan tempat pesanan bertentangan sebagai garis Henti Rugi (SL) masing-masing.\ne. Ambil untung (TP) = 10 hingga 30 pip dari nilai tempahan (cadangan biasa 20–30 pip).",
+    "keyRules": [
+      "Disarankan untuk GBPJPY pada carta D1.",
+      "Syarat pengesahan wajib: Julat lilin semalam N = (T - R) mesti >= 150 pip.",
+      "Kira ofset E = 0.30 x N; Buy Stop = Open + E, Sell Stop = Open - E.",
+      "TP = 10 hingga 30 pip; SL pada pesanan bertentangan."
+    ],
+    "formulas": [
+      "N = T - R (Syarat: N >= 150 pip)",
+      "E = 0.3 x N",
+      "Buy Stop = Lilin Baharu + E | Sell Stop = Lilin Baharu - E | TP = 10–30 pip"
+    ]
+  },
+  {
+    "id": "bab-21-subuh-isnin",
+    "chapterNumber": 21,
+    "title": "KAEDAH SUBUH ISNIN SAHAJA (SIS)",
+    "category": "Strategi Jurang & Mingguan",
+    "pageRef": "m.s. 73–75",
+    "linkedIndicatorKey": "subuhIsnin",
+    "content": "Kaedah Subuh Isnin Sahaja (SIS) atau variasi Bar Ahad. Mata wang dicadangkan ialah semua pasangan dengan rangka masa D1 dan W1 sebagai rujukan. Boleh didagangkan tidak kira sama ada berlaku jurang pada awal minggu atau tidak.\n\nCaranya:\na. Pada waktu carta 00:00 hari Isnin, semak sama ada berlaku jurang renggang hujung minggu. Jika tiada jurang, pastikan julat lilin terakhir hari Jumaat melebihi 30 pip (>= 30 pip).\nb. Hentian Belian (Buy Stop) = Bayang atas Jumaat + 10 pip (atau +12 pip).\nc. Hentian Jualan (Sell Stop) = Bayang bawah Jumaat - 10 pip (atau -12 pip).\nd. Ambil untung (TP) = 30 pip dari pesanan.\ne. Henti Rugi (SL) diletakkan di atas pesanan bertentangan (SL Buy di Sell Stop, SL Sell di Buy Stop). Tamatkan salah satu pesanan dengan segera sebaik sahaja pasaran memicu salah satu pesanan kita.",
+    "keyRules": [
+      "Sesuai untuk semua pasangan pada hari Isnin 00:00 waktu carta (D1 / W1).",
+      "Semak lilin Jumaat >= 30 pip atau kewujudan jurang hujung minggu.",
+      "Buy Stop = High Jumaat + 10–12 pip; Sell Stop = Low Jumaat - 10–12 pip; TP = 30 pip.",
+      "Batal salah satu pesanan sebaik sahaja satu dipicu."
+    ],
+    "formulas": [
+      "Buy Stop = High Jumaat + 10 pip (atau 12 pip) | TP = +30 pip | SL = Sell Stop",
+      "Sell Stop = Low Jumaat - 10 pip (atau 12 pip) | TP = -30 pip | SL = Buy Stop"
+    ]
+  },
+  {
+    "id": "bab-22-sehari-semalam",
+    "chapterNumber": 22,
+    "title": "KAEDAH SEHARI SEMALAM",
+    "category": "Strategi Harian & Posisi",
+    "pageRef": "m.s. 76–78",
+    "linkedIndicatorKey": "sehariSemalam",
+    "content": "Mata wang dicadangkan ialah GBPUSD, EURUSD (pukul 12:00H waktu Malaysia), GOLD (keuntungan terhad 50 hingga 100 pip), USDJPY (terhad 80 pip) dan USDCHF pada rangka masa D1 dan W1. Kadar kerugian seminggu maksimum sekali sahaja jika tiada gangguan berita besar.\n\nCaranya:\na. Saiz lilin kelmarin jika kurang 90 pip adalah TIDAK SAH untuk cara ini.\nb. Walaupun saiznya >= 90 pip, ELAKKAN jika lilin kelmarin berbentuk bintang (Star), Doji, Tukul (Hammer), atau Bar Dalaman (Inside Bar).\nc. Pasang pesanan tangguh (Buy Stop & Sell Stop) di bayang tinggi dan rendah lilin kelmarin.\nd. Tamatkan jika muncul Doji, Bintang atau Tukul (kecuali Emas). Henti rugi jika apungan pada malam Sabtu atau hari berikutnya.\ne. Ambil untung 30 pip jika berlaku apungan, atau sehingga maksimum 200–300 pip (50–100p untuk GOLD, 80p untuk USDJPY).",
+    "keyRules": [
+      "Syarat saiz lilin kelmarin wajib >= 90 pip pada carta D1.",
+      "TIDAK SAH jika lilin kelmarin ialah Inside Bar, Doji, Bintang, atau Tukul.",
+      "Pesanan tangguh Buy Stop di High kelmarin & Sell Stop di Low kelmarin.",
+      "TP lalai 30 pip (apungan) hingga 200 pip maksimum (GOLD 50–100p, USDJPY 80p)."
+    ],
+    "formulas": [
+      "Syarat: Julat Semalam >= 90 pip DAN Bukan (Doji / Star / Hammer / Inside Bar)",
+      "Buy Stop = High Kelmarin | Sell Stop = Low Kelmarin | TP = 30–200 pip"
+    ]
+  },
+  {
+    "id": "bab-23-kaedah-lawan-tren",
+    "chapterNumber": 23,
+    "title": "KAEDAH LAWAN TREN (CRS / CaReS)",
+    "category": "Paten Lilin & SoNaR",
+    "pageRef": "m.s. 79–81",
+    "linkedIndicatorKey": "caReS",
+    "content": "Strategi unik ini hanya untuk yang berani mengambil risiko tetapi hasilnya berbaloi. Biasanya kaedah ini diguna pakai semasa dagangan berita (News Trading). Semua pasangan mata wang boleh digunakan dengan rangka masa D1 sebagai rujukan dan H1 sebagai pemerhatian ketika mengambil untung.\n\na. Tanda awal berlaku patah balik (retrace) apabila muncul Pin Bar semasa pasaran memberuang atau menglembu. Ini ialah isyarat kebalikan lilin (Candlestick Reversal Signal - CaReS). Pesanan bermula pada harga buka lilin baharu.\nb. Ambil rugi (SL) diletakkan di hujung ekor Pin Bar manakala Ambil Untung (TP) di garisan 20 pip hingga 80 pip dari pesanan.\nc. Kesabaran selama sejam atau lebih diperlukan. Pada H1, potong dan batal dagangan jika lawan tren berakhir tidak kira untung atau rugi.",
+    "keyRules": [
+      "Kesan kemunculan Pin Bar (sumbu panjang >= 2x badan) selepas ayunan menaik atau menurun.",
+      "Masuk dagangan pada harga buka lilin baharu selepas Pin Bar.",
+      "SL pada hujung ekor Pin Bar; TP antara 20 pip hingga 80 pip."
+    ],
+    "formulas": [
+      "Entry = Open lilin selepas Pin Bar | SL = Hujung ekor Pin Bar | TP = 20–80 pip"
+    ]
+  },
+  {
+    "id": "bab-24-lain-strategi",
+    "chapterNumber": 24,
+    "title": "LAIN-LAIN KAEDAH YANG AGAK AMPUH",
+    "category": "Strategi Waktu & Lilin",
+    "pageRef": "m.s. 82–83",
+    "content": "Semua kaedah yang diterangkan dalam bahagian seterusnya (Kaedah 00 ke 12, 00 ke 08, Separuh Semalam, 4 Lilin Jepun/British/Amerika, Gelombang Biru, Kaedah Malas, Xlitang Malas, Rugi 1000, Licik 15) hendaklah diuji dengan akaun demo terlebih dahulu dan berlatihlah sekurang-kurangnya selama sebulan bagi setiap strategi sehingga anda mahir dan telah membiasakan diri dengan gelagat pasaran.",
+    "keyRules": [
+      "Latih setiap strategi baharu di akaun demo sekurang-kurangnya 1 bulan sebelum dagangan sebenar.",
+      "Fahami sifat pasangan mata wang serta sesi waktu aktif setiap kaedah."
+    ],
+    "formulas": []
+  },
+  {
+    "id": "bab-25-kaedah-00-12",
+    "chapterNumber": 25,
+    "title": "KAEDAH 00 KE 12 (5KE17)",
+    "category": "Strategi Waktu & Lilin",
+    "pageRef": "m.s. 83–84",
+    "linkedIndicatorKey": "kaedah00ke12",
+    "content": "Idea ini berasal dari Fibonacci dan Letusan Amerika, setelah mencari punca serta sokongan dan rintangan (SoNaR) berakhir dengan kebuntuan kerana carta melakukan helah tipu daya. Rangka masa M30 dan mata wang dicadangkan ialah GBPJPY, EURJPY dan GBPUSD.\n\nCaranya:\na. Cari bayang Tertinggi (T) dan bayang Terendah (R) dari tempoh 00:00 sehingga 12:00 waktu carta (bersamaan 05:00 pagi hingga 05:00 petang MYT / 5ke17) lalu tetapkan pesanan tangguh jualan dan belian serentak.\nb. Buy Stop di T dan Sell Stop di R.\nc. Ambil untung hanya 20 pip dari pesanan manakala rugi (SL) ditetapkan 20 pip sahaja dari garis pesanan yang dipicu pasaran.",
+    "keyRules": [
+      "Gunakan carta M30 untuk pasangan GBPJPY, EURJPY, dan GBPUSD.",
+      "Ukur Tertinggi (T) dan Terendah (R) antara 00:00 hingga 12:00 waktu carta (05:00–17:00 MYT).",
+      "Buy Stop di T (TP +20p, SL -20p); Sell Stop di R (TP -20p, SL +20p)."
+    ],
+    "formulas": [
+      "Julat Kotak: 00:00–12:00 Carta (05:00–17:00 MYT)",
+      "Buy Stop = T | TP = +20p | SL = -20p",
+      "Sell Stop = R | TP = -20p | SL = +20p"
+    ]
+  },
+  {
+    "id": "bab-26-kaedah-00-08",
+    "chapterNumber": 26,
+    "title": "KAEDAH 00 KE 08 (5KE3)",
+    "category": "Strategi Waktu & Lilin",
+    "pageRef": "m.s. 85–86",
+    "linkedIndicatorKey": "kaedah00ke08",
+    "content": "Idea ini berasal dari Fibonacci dan Letusan London, digunakan apabila carta sukar dibaca arah tujunya selepas kajian SoNaR. Rangka masa H1 dan mata wang dicadangkan ialah GBPUSD sahaja.\n\nCaranya:\na. Tangkap harga Buka (Open) lilin baharu pada jam 08:00 waktu carta (pukul 4:00 petang waktu Malaysia).\nb. Mulakan pesanan tangguh Buy Stop pada Open + 12 pip dan Sell Stop pada Open - 12 pip.\nc. Rugi (SL) ditetapkan di setiap hentian berlawanan (hentian belian ialah SL jualan dan sebaliknya) dan ambil untung (TP) antara 41 hingga 50 pip dari pesanan.",
+    "keyRules": [
+      "Khusus untuk GBPUSD pada rangka masa H1.",
+      "Rujuk harga Buka lilin pukul 08:00 waktu carta (16:00 / 4:00 PM MYT).",
+      "Buy Stop = Open + 12 pip; Sell Stop = Open - 12 pip; SL di pesanan bertentangan; TP = 41–50 pip."
+    ],
+    "formulas": [
+      "Buy Stop = Open(16:00 MYT) + 12 pip | TP = +41..+50 pip | SL = Sell Stop",
+      "Sell Stop = Open(16:00 MYT) - 12 pip | TP = -41..-50 pip | SL = Buy Stop"
+    ]
+  },
+  {
+    "id": "bab-27-separuh-semalam",
+    "chapterNumber": 27,
+    "title": "KAEDAH SEPARUH SEMALAM",
+    "category": "Strategi Waktu & Lilin",
+    "pageRef": "m.s. 87–88",
+    "linkedIndicatorKey": "separuhSemalam",
+    "content": "Kaedah Separuh Semalam menggunakan carta H1 untuk pasangan GBPJPY, EURJPY dan CADJPY.\n\nCaranya:\na. Catat nilai Tertinggi semalam sebagai T dan Terendah semalam sebagai R.\nb. Cari Median (M) = (T + R) / 2 dan tandakan dengan garisan lintang.\nc. Bandingkan harga buka lilin baharu hari ini dengan Median (M):\n   - Jika M > lilin baharu -> Bias JUALAN\n   - Jika M < lilin baharu -> Bias BELIAN\nd. Tempahan jual/beli diletakkan 30 hingga 50 pip dari lilin baharu.\ne. Ambil untung sekitar 20 hingga 40 pip dari tempahan, manakala henti rugi (SL) di paras M atau 20 pip.\nf. Kelemahan: jika semalam terganggu dengan berita tergempar, ambil TP < 20 pip atau jauhkan diri dari carta.",
+    "keyRules": [
+      "Gunakan carta H1 pada GBPJPY, EURJPY, dan CADJPY.",
+      "Kira Median M = (High Semalam + Low Semalam) / 2.",
+      "Jika M > Buka Hari Ini = Bias JUAL; Jika M < Buka Hari Ini = Bias BELI.",
+      "Pesanan 30–50 pip dari buka, TP 20–40 pip, SL di Median M atau 20 pip."
+    ],
+    "formulas": [
+      "M = (T + R) / 2",
+      "M > Open => SELL | M < Open => BUY",
+      "Order = Open ± 30..50p | TP = 20..40p | SL = M atau 20p"
+    ]
+  },
+  {
+    "id": "bab-28-4-lilin-jepun",
+    "chapterNumber": 28,
+    "title": "KAEDAH 4 LILIN JEPUN",
+    "category": "Strategi Waktu & Lilin",
+    "pageRef": "m.s. 89",
+    "linkedIndicatorKey": "lilinJepun4",
+    "content": "Idea ini berasal dari Fibonacci dan Letusan Asia (ABO). Digunakan pada rangka masa H1 dan H4 untuk semua pasangan JPY.\n\nRingkasannya:\n1. Garis bayang Tertinggi dan Terendah 4 lilin H1 pertama hari tersebut berakhir pada pukul 09:00 waktu Malaysia (05:00–08:59 MYT).\n2. Semak pengesahan tambahan menggunakan Stochastic, EMA, LWMA, Bollinger Band dan MACD.\n3. Hentian Belian (Buy Stop) = bayang tertinggi.\n4. Hentian Jualan (Sell Stop) = bayang terendah.\n5. Ambil untung (TP) = 20 pip dari pesanan (maksimum 130 pip).\n6. Ambil rugi (SL) = di garisan pesanan tangguh bertentangan.",
+    "keyRules": [
+      "Untuk semua pasangan JPY pada rangka masa H1 dan H4.",
+      "Tandakan Tertinggi & Terendah 4 lilin H1 pertama sehingga 09:00 MYT.",
+      "Buy Stop di Tertinggi, Sell Stop di Terendah, TP = 20–130 pip, SL di garis bertentangan."
+    ],
+    "formulas": [
+      "Buy Stop = Max(High 4 Lilin Asia) | Sell Stop = Min(Low 4 Lilin Asia)",
+      "TP = 20 pip (maks 130 pip) | SL = Pesanan Bertentangan"
+    ]
+  },
+  {
+    "id": "bab-29-4-lilin-british",
+    "chapterNumber": 29,
+    "title": "KAEDAH 4 LILIN BRITISH",
+    "category": "Strategi Waktu & Lilin",
+    "pageRef": "m.s. 90",
+    "linkedIndicatorKey": "lilinBritish4",
+    "content": "Idea ini berasal dari Fibonacci dan Letusan London (LBO). Digunakan pada rangka masa H1 dan H4 untuk semua pasangan GBP.\n\nRingkasannya:\n1. Garis bayang Tertinggi dan Terendah 4 lilin H1 menuju pukul 12:00 tengah hari waktu Malaysia (08:00–11:59 MYT).\n2. Semak pengesahan tambahan Stochastic, EMA, LWMA, Bollinger Band dan MACD.\n3. Hentian Belian (Buy Stop) = bayang tertinggi.\n4. Hentian Jualan (Sell Stop) = bayang terendah.\n5. Ambil untung (TP) = 20 pip dari pesanan (maksimum 130 pip).\n6. Ambil rugi (SL) = di garisan pesanan tangguh bertentangan.",
+    "keyRules": [
+      "Untuk semua pasangan GBP pada rangka masa H1 dan H4.",
+      "Tandakan Tertinggi & Terendah 4 lilin H1 menuju 12:00 MYT.",
+      "Buy Stop di Tertinggi, Sell Stop di Terendah, TP = 20–130 pip, SL di garis bertentangan."
+    ],
+    "formulas": [
+      "Buy Stop = Max(High 4 Lilin 08:00–11:59 MYT) | Sell Stop = Min(Low)",
+      "TP = 20 pip (maks 130 pip) | SL = Pesanan Bertentangan"
+    ]
+  },
+  {
+    "id": "bab-30-3-lilin-amerika",
+    "chapterNumber": 30,
+    "title": "KAEDAH 3 LILIN AMERIKA",
+    "category": "Strategi Waktu & Lilin",
+    "pageRef": "m.s. 91",
+    "linkedIndicatorKey": "lilinAmerika3",
+    "content": "Idea ini berasal dari Fibonacci dan Letusan Amerika (USBO). Digunakan pada rangka masa H1 dan H4 untuk semua pasangan USD.\n\nRingkasannya:\n1. Garis bayang Tertinggi dan Terendah 3 lilin H1 menjelang pukul 19:00 (7:00 malam) waktu Malaysia (16:00–18:59 MYT).\n2. Semak pengesahan tambahan Stochastic, EMA, LWMA, Bollinger Band dan MACD.\n3. Hentian Belian (Buy Stop) = bayang tertinggi.\n4. Hentian Jualan (Sell Stop) = bayang terendah.\n5. Ambil untung (TP) = 20 pip dari pesanan (maksimum 130 pip).\n6. Ambil rugi (SL) = di garisan pesanan tangguh bertentangan.",
+    "keyRules": [
+      "Untuk semua pasangan USD pada rangka masa H1 dan H4.",
+      "Tandakan Tertinggi & Terendah 3 lilin H1 menjelang 19:00 MYT.",
+      "Buy Stop di Tertinggi, Sell Stop di Terendah, TP = 20–130 pip, SL di garis bertentangan."
+    ],
+    "formulas": [
+      "Buy Stop = Max(High 3 Lilin 16:00–18:59 MYT) | Sell Stop = Min(Low)",
+      "TP = 20 pip (maks 130 pip) | SL = Pesanan Bertentangan"
+    ]
+  },
+  {
+    "id": "bab-31-gelombang-biru",
+    "chapterNumber": 31,
+    "title": "STRATEGI GELOMBANG BIRU",
+    "category": "Strategi Pantas & Malas",
+    "pageRef": "m.s. 92–93",
+    "content": "Pedagang licik (scalper) banyak mengaut untung dengan cara ini. Kaedah ini memerlukan dua peranti dan dua akaun: satu akaun demonstrasi (demo) dan satu akaun sebenar pada rangka masa M1 dan M5.\n\nCara-caranya:\na. Masuk jual atau beli di akaun demo pada waktu pilihan sejam sekali (7.00, 8.00, 9.00, dan seterusnya).\nb. Apabila hasil demo menunjukkan warna biru (positif/arah betul), ikutlah arah tersebut pada akaun sebenar. Ambil untung sekitar 5 pip hingga 20 pip kemudian berhenti sejam.\nc. Capai matlamat 40 pip sehari dengan bantuan pemerhatian tren major/minor, berita, Bollinger Band, Stochastic, MACD, EMA, LWMA dan AML.\n\nKelemahan: Spread 3–10 pip mengurangkan keberkesanan pada M1 dan M5 jika tidak memerhati tren besar.",
+    "keyRules": [
+      "Uji arah terlebih dahulu pada akaun demo setiap jam sebelum membuka posisi akaun sebenar.",
+      "Ambil untung pantas 5–20 pip dan sasarkan matlamat harian 40 pip.",
+      "Sentiasa selarikan dengan tren besar serta penunjuk SoNaR, BB, MACD, atau EMA."
+    ],
+    "formulas": [
+      "TP Pantas = 5–20 pip | Sasaran Harian = 40 pip"
+    ]
+  },
+  {
+    "id": "bab-32-kaedah-malas",
+    "chapterNumber": 32,
+    "title": "KAEDAH MALAS",
+    "category": "Strategi Pantas & Malas",
+    "pageRef": "m.s. 94–96",
+    "linkedIndicatorKey": "kaedahMalas",
+    "content": "Ada tujuh cara kaedah pemalas yang digunakan untuk mata wang EURUSD (M30 / H4):\na. Bangun pukul 5:00 pagi MYT terus jual dan beli serentak; 8 jam selepas itu henti rugi salah satu pesanan dan tunggu untung 20, 30, 50 atau 100 pip.\nb. 1 minit sebelum 2:30 petang (14:29 MYT), pasang pesanan tangguh Buy Stop & Sell Stop ±5 pip dari harga semasa.\nc. 1 minit sebelum 8:00 malam (19:59 MYT), pasang pesanan tangguh ±5 pip dari harga semasa.\nd. 1 minit sebelum 12:00 malam (23:59 MYT), pasang pesanan tangguh ±5 pip dari harga semasa.\ne. Selepas 12 tengah hari lakukan scalping untung 5 pip.\nf. Jumaat minggu pertama jam 8:30 malam (20:29 MYT) untuk NFP: pasang pesanan ±10 pip, TP 10 pip (ubah ke 5 pip breakeven jika perlahan).\ng. Dua minit sebelum berita merah, pasang pesanan ±5 pip dengan TP 10 pip.",
+    "keyRules": [
+      "Khusus untuk EURUSD pada waktu pencetus utama MYT: 05:00, 14:29, 19:59, dan 23:59.",
+      "Ofset pesanan tangguh ±5 pip daripada harga semasa dengan pilihan TP 5, 10, 20, 30, 50 atau 100 pip.",
+      "Mod NFP (Jumaat pertama 20:29 MYT): ofset ±10 pip dengan sasaran TP 10 pip."
+    ],
+    "formulas": [
+      "Trigger MYT: 05:00 | 14:29 | 19:59 | 23:59 (±5 pip)",
+      "NFP (Jumaat Pertama 20:29 MYT): ±10 pip | TP = 10 pip"
+    ]
+  },
+  {
+    "id": "bab-33-xlitang-malas",
+    "chapterNumber": 33,
+    "title": "KAEDAH XLITANG BUDAK MALAS",
+    "category": "Strategi Pantas & Malas",
+    "pageRef": "m.s. 97",
+    "linkedIndicatorKey": "xlitangMalas",
+    "content": "Strategi sesuai bagi mereka yang bekerja makan gaji kerana hanya melihat carta D1 sekali sehari menjelang 00:00 tengah malam waktu carta.\n\nAturan:\n1. Lihat lilin D1 yang bakal/baru ditutup pada hari itu. Kira saiz badan lilin = |Tutup - Buka| dalam pip.\n2. Jika ditutup menglembu (bullish) dengan badan > 50 pip dan BUKAN Doji -> buka BELI dengan SL = -50 pip dan TP = +100 pip.\n3. Jika ditutup memberuang (bearish) dengan badan > 50 pip dan BUKAN Doji -> buka JUAL dengan SL = +50 pip dan TP = -100 pip.\n4. Jika badan lilin <= 50 pip atau muncul Doji -> JANGAN buka posisi baharu (NO TRADE / TUNGGU). Gerakkan SL ke pulang modal (breakeven) apabila telah bergerak +50 pip memihak kepada anda.",
+    "keyRules": [
+      "Beroperasi pada rangka masa D1 pada penutupan lilin harian.",
+      "Syarat wajib: Saiz badan |Close - Open| > 50 pip dan bukan Doji.",
+      "Isyarat BELI/JUAL dengan nisbah tetap SL 50 pip dan TP 100 pip (1:2)."
+    ],
+    "formulas": [
+      "Saiz Badan = |Close - Open| / pipSize > 50 pip",
+      "SL = 50 pip | TP = 100 pip (Nisbah Risiko:Ganjaran 1:2)"
+    ]
+  },
+  {
+    "id": "bab-34-rugi-1000",
+    "chapterNumber": 34,
+    "title": "KAEDAH RUGI 1000",
+    "category": "Strategi Pantas & Malas",
+    "pageRef": "m.s. 98",
+    "linkedIndicatorKey": "rugi1000",
+    "content": "Kaedah berisiko tinggi menggunakan carta D1 berpandukan Sokongan dan Rintangan (SoNaR):\n\n1. Beli atau jual mengikut arah SoNaR dan ambil untung (TP) sekitar 100 hingga 200 pip, tetapi tetapkan hentian rugi (SL) besar sebanyak 1000 pip.\n2. Maksimum kedudukan dibuka ialah 10 unit dalam satu masa.\n3. Pengurusan kewangan amat kritikal: hanya gunakan akaun mikro atau akaun sen dengan saiz lot 0.01 bagi setiap modal $1000 per akaun.\n4. Kelemahan: Sangat berisiko berlakunya Panggilan Margin (Margin Call) tanpa kawalan disiplin lot.",
+    "keyRules": [
+      "Masuk mengikut SoNaR pada rangka masa D1 dengan TP 100–200 pip dan SL 1000 pip.",
+      "Wajib guna akaun mikro/sen dengan lot maksimum 0.01 per $1000 modal dan had 10 posisi."
+    ],
+    "formulas": [
+      "TP = 100–200 pip | SL = 1000 pip | Lot = 0.01 / $1000"
+    ]
+  },
+  {
+    "id": "bab-35-licik-15",
+    "chapterNumber": 35,
+    "title": "KAEDAH LICIK 15",
+    "category": "Strategi Pantas & Malas",
+    "pageRef": "m.s. 99",
+    "linkedIndicatorKey": "licik15",
+    "content": "Dengan rangka masa M15, terdapat 4 batang lilin bagi setiap satu jam (:00, :15, :30, :45). Tempat mula masuk berdagang ialah pada lilin ketiga/keempat iaitu lilin minit ke-45 selepas mendapat tanda letusan: panjang julat lilin :45 lebih besar daripada lilin :30.\n\nAturan:\n• Masuk membeli atau menjual secara pelaksanaan segera (Instant Execution) sebaik lilin :45 melepasi panjang lilin :30.\n• Gandaan keuntungan paling ketara berlaku semasa sesi London dan Amerika.\n• Sasaran untung pedagang pantas ialah 3 pip hingga 15 pip.",
+    "keyRules": [
+      "Gunakan carta M15 dan bandingkan lilin minit :30 dengan lilin minit :45 dalam blok setiap jam.",
+      "Jika julat lilin :45 > julat lilin :30, masuk segera mengikut arah lilin :45.",
+      "Sasaran TP pantas antara 3 hingga 15 pip (sesi aktif London & Amerika)."
+    ],
+    "formulas": [
+      "Syarat: (High_:45 - Low_:45) > (High_:30 - Low_:30)",
+      "TP Scalping = 3–15 pip | SL = High/Low lilin :45"
+    ]
+  },
+  {
+    "id": "bab-36-sonar",
+    "chapterNumber": 36,
+    "title": "SOKONGAN DAN RINTANGAN (SONAR)",
+    "category": "Paten Lilin & SoNaR",
+    "pageRef": "m.s. 100–106",
+    "content": "Asas kepada semua teknik ialah tren dan Sokongan dan Rintangan (SoNaR). Tahap implikasi penawaran dan permintaan menjadi sokongan (harga lantai yang menghalang penurunan) dan rintangan (harga siling yang menghalang kenaikan).\n\nTerma Penting SoNaR:\n• SaBaR (SBR) = Sokongan Jadi Rintangan (Support Become Resistance)\n• ReBuS (RBS) = Rintangan Jadi Sokongan (Resistance Become Support)\n• HH (Higher High) & HL (Higher Low) -> Struktur Menglembu (Uptrend)\n• LH (Lower High) & LL (Lower Low) -> Struktur Memberuang (Downtrend)\n• LK = Letusan Keluar (Breakout) / Letusan Ke Bawah (Breakdown)\n\nCara Lukis SoNaR:\nLukis garisan berdasarkan kekerapan lilin memantul pada harga lantai/siling yang sama dalam tempoh seminggu pada carta H1, H4, atau D1 (elakkan rangka masa minit yang banyak isyarat palsu / fake breakout). Kenali paten carta seperti Kepala dan Bahu, Kembar Atas/Bawah, Trio Atas/Bawah, dan Segi Tiga.",
+    "keyRules": [
+      "Sokongan ialah paras lantai permintaan; Rintangan ialah paras siling penawaran.",
+      "Perhatikan pertukaran fungsi SaBaR (Sokongan jadi Rintangan) dan ReBuS (Rintangan jadi Sokongan).",
+      "Lukis zon SoNaR pada carta jam, hari, atau minggu untuk ketepatan tinggi."
+    ],
+    "formulas": [
+      "Uptrend: Higher High (HH) + Higher Low (HL)",
+      "Downtrend: Lower High (LH) + Lower Low (LL)"
+    ]
+  },
+  {
+    "id": "bab-37-cares-lanjutan",
+    "chapterNumber": 37,
+    "title": "DAGANGAN SEMBOYAN KEBALIKAN LILIN (CARES)",
+    "category": "Paten Lilin & SoNaR",
+    "pageRef": "m.s. 107–110",
+    "linkedIndicatorKey": "caReS",
+    "content": "Dari SoNaR lahirlah ilmu CaReS (Candlestick Reversal Signal). Keuntungan kadar biasa ialah sekitar 30 pip dan maksimum sehingga 90 pip. 'Dalam lembu ada beruang, dalam beruang ada lembu.'\n\nTiga Prinsip Utama:\n1. Niaga ikut tren: Tren adalah kawan anda. Lebih mudah untung dengan 'Niaga Ikut Tren' berbanding lawan tren.\n2. Beli pada sokongan: Masuk BELI hanya di garisan sokongan (salah membeli di rintangan).\n3. Jual pada rintangan: Masuk JUAL hanya di garisan rintangan.\n\nEmpat Simbol Doji Utama Penyebab Kebalikan:\n• Bintang Doji (Doji Star)\n• Doji Kaki Panjang (Long-legged Doji)\n• Doji Batu Nisan (Gravestone Doji)\n• Doji Pepatung (Dragonfly Doji)",
+    "keyRules": [
+      "Tren Menaik: Beli Sahaja (di sokongan); Tren Menurun: Jual Sahaja (di rintangan).",
+      "Gunakan empat bentuk Doji dan Pin Bar sebagai semboyan awal patah balik atau penamatan posisi."
+    ],
+    "formulas": [
+      "Kadar Untung Biasa CaReS = 30 pip (Maksimum 90 pip)"
+    ]
+  },
+  {
+    "id": "bab-38-paten-lilin",
+    "chapterNumber": 38,
+    "title": "PATEN LILIN (PENGUBAH TREN)",
+    "category": "Paten Lilin & SoNaR",
+    "pageRef": "m.s. 111–114",
+    "linkedIndicatorKey": "tripleBreakout",
+    "content": "Secara mudahnya, bayang atas dan bawah lilin melambangkan berapa ramai pembeli dan penjual melakukan pertukaran urus niaga, manakala panjang badan lilin bergantung kepada jumlah dagangan yang terjadi.\n\nLilin Pengubah Tren Utama:\n• Bentuk Asas: Hari Nan Panjang, Hari Nan Singkat, Gasing (Spinning Top), Marubozu, Doji, Bar Dalam (Inside Bar).\n• Paten Memberuang (Bearish Reversal - selepas tren menaik): Tembak Bintang (Shooting Star), Memeluk (Bearish Engulfing), Orang Tergantung (Hanging Man), Bintang Petang (Evening Star), Tiga Gagak Hitam.\n• Paten Menglembu (Bullish Reversal - selepas tren menurun): Tukul (Hammer), Mencucuk (Piercing), Harami, Bintang Pagi (Morning Star), Tukul Songsang (Inverted Hammer), Tiga Askar Putih.\n\nMenurut Greg Morris (Candlestick Charting Explained), terdapat 32 jenis lilin kebalikan dan pengecaman bentuknya amat penting dalam CaReS.",
+    "keyRules": [
+      "Bayang lilin menunjukkan penolakan harga; badan panjang menunjukkan kekuatan pembeli/penjual.",
+      "Paten Hammer, Morning Star, dan Tiga Askar menandakan kebalikan menaik; Shooting Star, Hanging Man, dan Tiga Gagak menandakan kebalikan menurun."
+    ],
+    "formulas": []
+  },
+  {
+    "id": "bab-39-serampang-andrews",
+    "chapterNumber": 39,
+    "title": "PENUNJUK SERAMPANG ANDREWS (AML)",
+    "category": "Penunjuk Teras",
+    "pageRef": "m.s. 115–121",
+    "linkedIndicatorKey": "andrewsPitchfork",
+    "content": "Dari SoNaR dan tren lahirlah CRS dan Fibonacci; dari tiga ilmu ini terhasillah AML — Andrew's Pitchfork Median Lines (seperti serampang tiga mata atau tekpi). Penunjuk ini menyukat Garis Dalaman, Garis Amaran, Garis Tindak Balas, Garis Picu, dan Garisan Selari.\n\nCara Melukis Tiga Titik Serampang:\na. Rancang dan garis SoNaR pada carta untuk mengenal pasti 3 pangsi ayunan utama dalam tempoh 3 hari hingga seminggu.\nb. Klik pertama (P0 - Handle) pada pangsi permulaan tren; titik kedua (P1) dan ketiga (P2) pada puncak tinggi dan lembah rendah kiri-kanan tren.\nc. Garis Median (Tengah) ditarik dari P0 melalui titik tengah antara P1 dan P2, manakala dua garisan selari atas dan bawah dilaras pada P1 dan P2.\nd. Sebagai alternatif pantas, boleh juga menggunakan Saluran Sama Jarak (Equidistant Channel).\n\nHarga lazimnya bergerak sekata di dalam saluran serampang, menguji garis atas/bawah dan kembali ke garis median sehingga berlaku letusan keluar (breakout) atau perubahan tren.",
+    "keyRules": [
+      "Gunakan 3 titik ayunan utama (P0, P1, P2) dalam tetingkap 3 hari hingga seminggu.",
+      "Garis tengah (Median Line) bertindak sebagai magnet arah harga; garis atas dan bawah sebagai saluran dinamik.",
+      "Pantau ujian semula (re-test) atau tembusan keluar (breakout/breakdown) pada garis serampang."
+    ],
+    "formulas": [
+      "Titik Tengah = (P1 + P2) / 2",
+      "Garis Median = Garis lurus dari P0 ke Titik Tengah (P1, P2) dengan saluran selari di P1 & P2"
+    ]
+  },
+  {
+    "id": "bab-40-hedge-hedging",
+    "chapterNumber": 40,
+    "title": "MELINDUNGI NILAI (HEDGE) DAN MEMAGAR (HEDGING)",
+    "category": "Pengurusan Risiko & Kewangan",
+    "pageRef": "m.s. 122–126",
+    "content": "Perlindungan nilai (Hedging) ditakrifkan sebagai kedudukan pelaburan untuk mengimbangi atau mengurangkan potensi kerugian. Umumnya terdapat dua cara:\n1. Memagar Tiga Pasangan (Three Pairs Hedging / Arbitraj)\n2. Memagar Pasangan Sama (Hedging) — membuka jual-beli-beli atau beli-jual-jual untuk mengimbangi kerugian apabila berlaku patah balik (retrace).\n\nLangkah Memagar Secara Terkawal:\na. Apabila posisi awal mengalami kerugian kerana berlakunya CaReS/patah balik, buka posisi bertentangan dengan saiz lot setara untuk mengutip untung patah balik.\nb. Tutup posisi rugi asal dengan segera jika terbukti tren benar-benar berubah, supaya kerugian dikurangkan oleh keuntungan pagar.\nc. Jika pasaran patah balik semula memihak posisi asal, tutup keuntungan pagar dan biarkan posisi asal pulang modal atau untung.\n\nNota: Peraturan NFA (AS) dan broker tertentu melarang hedging pada pasangan sama di akaun yang sama ('close hedge').",
+    "keyRules": [
+      "Hedging bertujuan mengimbangi kerugian sementara apabila berlakunya patah balik (CaReS).",
+      "Sentiasa semak sama ada broker membenarkan hedging atau mempunyai peraturan NFA."
+    ],
+    "formulas": []
+  },
+  {
+    "id": "bab-41-segitiga-arbitraj",
+    "chapterNumber": 41,
+    "title": "SEGITIGA ARBITRAJ (TRIANGULAR ARBITRAGE)",
+    "category": "Pengurusan Risiko & Kewangan",
+    "pageRef": "m.s. 127–129",
+    "content": "Selain Arbitraj, ia dikenali dengan nama Memagar Tiga Pasangan (Three Pairs Hedging). Kaedahnya ialah dengan membeli-menjual-menjual atau menjual-membeli-membeli secara serentak ke atas bulatan tiga mata wang.\n\nContoh Bulatan Pasangan:\n• Beli GBP/USD, Jual USD/JPY & GBP/JPY\n• EUR/CHF, CHF/JPY, EUR/JPY\n• USD/CHF, CHF/JPY, USD/JPY\n• EUR/GBP, GBP/USD, EUR/USD\n• EUR/USD, USD/JPY, EUR/JPY\n\nPeringatan: Kaedah ini membayar spread tiga pasangan serentak (3–10 pip) dan bergantung kepada SoNaR serta berita. Sesetengah broker melarang transaksi Arbitraj.",
+    "keyRules": [
+      "Gabungkan tiga pasangan mata wang berkait (2 Jual + 1 Beli atau 2 Beli + 1 Jual).",
+      "Ambil kira kos jumlah spread tiga pasangan dan larangan broker terhadap arbitraj."
+    ],
+    "formulas": []
+  },
+  {
+    "id": "bab-42-pengurusan-kewangan-fibo",
+    "chapterNumber": 42,
+    "title": "PENGURUSAN KEWANGAN FIBONACCI",
+    "category": "Pengurusan Risiko & Kewangan",
+    "pageRef": "m.s. 130–132",
+    "content": "Jadual Potensi Laba Bulanan Menggunakan Strategi Buku:\n• Strategi Pemusatan (Pivot): 200 pip\n• Letusan Asia (ABO): 110 pip\n• Letusan London (LBO): 100 pip\n• Letusan Amerika (USBO): 200 pip\n• Jumlah Gabungan Fibonacci Sahaja: 610 pip sebulan\n\nJika ditambah strategi lain:\n• Bar Ahad: 130 pip | Dagang Jurang: 138 pip | Posisi: 500 pip\n• Jumlah Keseluruhan: 1,378 pip sebulan.\n\nPrinsip Pengurusan Lot:\nPilih antara (a) saiz kontrak besar dengan hanya satu kemasukan, ATAU (b) kemasukan berganda tetapi dengan saiz kontrak kecil untuk mengawal risiko.",
+    "keyRules": [
+      "Disiplin mematuhi pelan Fibonacci (Pivot, ABO, LBO, USBO) mampu menyasarkan ratusan pip sebulan.",
+      "Jangan gabungkan saiz lot besar bersama banyak lapisan kemasukan serentak."
+    ],
+    "formulas": [
+      "Pivot (200p) + ABO (110p) + LBO (100p) + USBO (200p) = 610 pip/bulan"
+    ]
+  },
+  {
+    "id": "bab-43-panggilan-margin",
+    "chapterNumber": 43,
+    "title": "PENGURUSAN KEWANGAN PANGGILAN MARGIN (MARGIN CALL)",
+    "category": "Pengurusan Risiko & Kewangan",
+    "pageRef": "m.s. 133–135",
+    "content": "Risiko kewangan sangat tinggi apabila kita berdagang tanpa mengira jarak Henti Rugi (SL) berbanding baki margin bebas, pengumpil (leverage), ekuiti, dan saiz lot.\n\nContoh Dagangan Jurang 138 pip:\n• SL Separuh = 69 pip -> Lot 0.01 = rugi $6.28 | Lot 0.10 = rugi $62.80 | Lot 1.00 = rugi $628.00.\n• SL Sepertiga = 46 pip -> Lot 0.01 = rugi $4.19 | Lot 0.10 = rugi $41.90 | Lot 1.00 = rugi $419.00.\n\nRumus mudah baki panggilan margin:\nPengumpil = Baki Setelah MC / Modal Asal\nDengan modal $1,000 dan pengumpil 1:500, MC = $1,000 / 500 = $2.00.",
+    "keyRules": [
+      "Pastikan modal sekurang-kurangnya mencukupi untuk menampung SL separuh atau sepertiga mengikut saiz lot.",
+      "Kira risiko pip dalam USD sebelum menekan butang beli atau jual."
+    ],
+    "formulas": [
+      "Pengumpil = Baki Setelah MC / Modal Asal",
+      "Rugi USD = Bilangan Pip SL x Nilai Per Pip Mengikut Saiz Lot"
+    ]
+  },
+  {
+    "id": "bab-44-salah-faham-mc-so",
+    "chapterNumber": 44,
+    "title": "SALAH FAHAM MC DAN SO",
+    "category": "Pengurusan Risiko & Kewangan",
+    "pageRef": "m.s. 136–138",
+    "content": "Kebiasaannya broker menawarkan Panggilan Margin (Margin Call - MC) antara 50% hingga 70% (atau 30%–98% bergantung broker) manakala Terkeluar dari dagangan (Stop Out - SO) pada kadar lebih rendah seperti 10% hingga 30%.\n\nMitos yang perlu diperbetulkan:\n• Panggilan Margin (MC) ialah amaran awal (di MT4 bar bertukar merah) apabila paras ekuiti mencecah peratusan MC, menandakan 70% atau lebih modal sedang menampung kerugian terapung.\n• Terkeluar (Stop Out - SO) ialah tindakan pelayan menutup dagangan secara automatik apabila ekuiti jatuh ke paras SO bagi mengelakkan baki akaun menjadi negatif (berhutang).\n• Kadar MC dan SO berbeza mengikut setiap broker — sentiasa semak spesifikasi akaun broker anda.",
+    "keyRules": [
+      "Margin Call (MC) adalah tahap amaran awal; Stop Out (SO) ialah tahap penutupan paksa oleh pelayan broker.",
+      "Semak peratusan MC dan SO setiap broker (contoh: 70%/50%, 50%/30%, atau 30%/20%)."
+    ],
+    "formulas": [
+      "Tahap Ekuiti MC = Margin Diperlukan x Peratusan MC",
+      "Tahap Ekuiti SO = Margin Diperlukan x Peratusan SO"
+    ]
+  },
+  {
+    "id": "bab-45-leveraj-margin-ekuiti",
+    "chapterNumber": 45,
+    "title": "LEVERAJ, MARGIN, EKUITI DAN APUNGAN",
+    "category": "Pengurusan Risiko & Kewangan",
+    "pageRef": "m.s. 139–150",
+    "content": "Istilah Wajib Dalam Pengurusan Kewangan:\n1. Margin = 1 / Pengumpil (Contoh 1:500 = 0.002 atau 0.2%).\n2. Pengumpil (Leverage) = mekanisme berdagang nilai besar bermodalkan deposit kecil.\n3. Ekuiti = Modal + Untung - Rugi. Jika Ekuiti > Baki bermakna posisi untung; Ekuiti < Baki bermakna posisi rugi.\n4. Margin Bebas (Free Margin) = Ekuiti - Margin. Jika negatif, tiada keizinan membuka posisi baharu.\n5. Paras Margin (Margin Level) = 100 x (Ekuiti / Margin).\n6. Margin Dikehendaki (MDK) = Harga Semasa x Unit Dagangan x Margin.\n\nNilai Pip Akaun Standard (100,000 unit = 1.00 lot):\n• Pasangan XXX/JPY: (0.01 / Kadar) x 100,000\n• Pasangan USD/CHF: (0.0001 / Kadar) x 100,000\n• Pasangan EUR/USD & GBP/USD: ~$10.00 per pip (1.00 lot) atau ~$1.00 per pip (0.10 lot).\n\nApungan Pengumpil (Floating Leverage): Sesetengah broker menurunkan pengumpil daripada 1:1000 kepada 1:500, 1:200, 1:100 atau 1:25 apabila jumlah nilai not melebihi had tertentu.\n\nKesimpulan Buku (m.s. 150): Sebelum menguasai ilmu, carta penuh dengan terlalu banyak penunjuk yang mengelirukan. Selepas menguasai ilmu, hanya SoNaR, AML (Serampang Andrews) dan Fibonacci sahaja menjadi rujukan utama.",
+    "keyRules": [
+      "Pastikan modal sekurang-kurangnya 3 hingga 5 kali ganda daripada Margin Dikehendaki (MDK) untuk elak Stop Out awal.",
+      "Kira Margin, Margin Bebas, dan nilai pip setiap pasangan sebelum menentukan saiz lot.",
+      "Setelah menguasai asas, kekalkan carta bersih dengan SoNaR, AML dan Fibonacci."
+    ],
+    "formulas": [
+      "Margin = 1 / Pengumpil | MDK = Harga Semasa x Unit x Margin",
+      "Ekuiti = Modal + Untung - Rugi | Free Margin = Ekuiti - Margin",
+      "Margin Level = 100 x (Ekuiti / Margin)",
+      "SL Maksimum = Baki Selepas SO / Nilai Per Pip"
+    ]
+  },
+  {
+    "id": "bab-46-daftar-istilah",
+    "chapterNumber": 46,
+    "title": "DAFTAR ISTILAH",
+    "category": "Rujukan & Istilah",
+    "pageRef": "m.s. 151–153",
+    "content": "Senarai Singkatan & Istilah Strategi Carta Bogel:\n• PO = Pesanan Tangguh (Pending Order)\n• SS = Hentian Jualan (Sell Stop)\n• BS = Hentian Belian (Buy Stop)\n• SL (Limit) = Had Jualan (Sell Limit)\n• BL = Had Belian (Buy Limit)\n• SL = Henti Rugi (Stop Loss)\n• TP = Ambil Laba / Untung (Take Profit)\n• CS = Lilin (Candlestick)\n• TF = Rangka Masa (Time Frame)\n• T = Tinggi (High) | R = Rendah (Low) | M = Median | N = Nilai | K = Kemasukan\n• SDT / SoNaR = Sokongan dan Rintangan\n• CaReS = Semboyan Kebalikan Lilin (Candlestick Reversal Signal)\n• LK = Letusan Keluar (Break Out) / Letusan Ke Bawah (Break Down)\n• PM = Pulang Modal (Break Even)\n• Pelaksanaan Segera (Instant Execution) | Apungan (Floating)\n• Daras / TAYOR = Dagangan Atas Risiko Anda Sendiri\n• Menglembu = Tren Menaik (Bullish) | Memberuang = Tren Menurun (Bearish)\n• MC = Panggilan Margin (Margin Call) | SO = Terkeluar (Stop Out)\n• WD = Pengeluaran Wang | MM = Pengurusan Kewangan | RM = Pengurusan Risiko\n• Fundi = Berita Fundamental | Teknikal = Garisan Carta & Penunjuk\n• Scalping = Tutup posisi < 1 jam | Intra-hari = Tutup selepas sehari semalaman | Swing = Pegang beberapa hari hingga sebulan\n\nKredit Pengarang: Strategi Carta Bogel (Edisi Semakan Kedua Mei 2016) oleh Mohd Nur Syaitul (Muhammad 99124).",
+    "keyRules": [
+      "Gunakan istilah piawai (BS, SS, BL, SL, TP, PM, SoNaR, CaReS, LK) bagi mempercepat pembacaan pelan dagangan."
+    ],
+    "formulas": [
+      "BS = Buy Stop | SS = Sell Stop | BL = Buy Limit | SL = Stop Loss / Sell Limit | TP = Take Profit | PM = Pulang Modal"
+    ]
+  }
+]

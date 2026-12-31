@@ -1,0 +1,192 @@
+{
+  "id": "/",
+  "name": "Strategi Carta Bogel (SCB) — CartaFX Terminal",
+  "short_name": "SCB Carta",
+  "description": "Terminal carta Forex & kripto masa nyata dengan 21 pasangan mata wang, penunjuk teras, 22 strategi SCB, enjin isyarat pertemuan 75%, amaran kalendar ekonomi, dan pembaca Buku SCB luar talian.",
+  "lang": "ms",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "tabbed",
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "tab_strip": {
+    "home_tab": {
+      "scope_patterns": [
+        { "pathname": "/" }
+      ]
+    },
+    "new_tab_button": {
+      "url": "/?tab=chart&source=new-tab"
+    }
+  },
+  "theme_color": "#0B0E14",
+  "background_color": "#0B0E14",
+  "orientation": "any",
+  "categories": [
+    "finance",
+    "education",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/scb-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Strategi Carta Bogel (SCB) — Paparan Desktop Terminal"
+    },
+    {
+      "src": "/screenshots/scb-mobile.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Strategi Carta Bogel (SCB) — Paparan Mudah Alih & Mod Luar Talian"
+    }
+  ],
+  "scope_extensions": [
+    { "origin": "https://ais-dev-xis7rj6mmwnohsspyi76et-259632103769.asia-northeast1.run.app" },
+    { "origin": "https://ais-pre-xis7rj6mmwnohsspyi76et-259632103769.asia-northeast1.run.app" }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "/manifest.json",
+      "id": "my.scb.cartafx.webapp"
+    },
+    {
+      "platform": "play",
+      "id": "my.scb.cartafx.terminal",
+      "url": "https://play.google.com/store/apps/details?id=my.scb.cartafx.terminal"
+    }
+  ],
+  "prefer_related_applications": false,
+  "iarc_rating_id": "e84b072d-71b3-4d3e-86ae-31a8ce4e53b7",
+  "file_handlers": [
+    {
+      "action": "/?tab=book&source=file-handler",
+      "accept": {
+        "application/json": [
+          ".json",
+          ".scb"
+        ]
+      }
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+scb",
+      "url": "/?protocol=%s"
+    },
+    {
+      "protocol": "web+cartafx",
+      "url": "/?protocol=%s"
+    }
+  ],
+  "share_target": {
+    "action": "/?source=share-target",
+    "method": "GET",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  },
+  "widgets": [
+    {
+      "name": "Strategi Carta Bogel (SCB) — Ringkasan",
+      "description": "Ringkasan pantas status mod luar talian, Buku SCB, dan pintasan terus ke tab Isyarat.",
+      "tag": "scb-status-widget",
+      "ms_ac_template": "/widgets/scb-widget-template.json",
+      "data": "/widgets/scb-widget-data.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "/screenshots/scb-desktop.png",
+          "sizes": "1280x720",
+          "label": "Widget Status SCB"
+        }
+      ],
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ],
+      "auth": false,
+      "update": 3600
+    }
+  ],
+  "edge_side_panel": {
+    "preferred_width": 420
+  },
+  "note_taking": {
+    "new_note_url": "/?action=new-note"
+  },
+  "shortcuts": [
+    {
+      "name": "Enjin Isyarat",
+      "short_name": "Isyarat",
+      "description": "Buka Enjin Isyarat Pertemuan Masa Nyata & %PL FIFO",
+      "url": "/?tab=signals&source=shortcut",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Buku SCB Luar Talian",
+      "short_name": "Buku SCB",
+      "description": "Baca 46 bab Strategi Carta Bogel tanpa internet",
+      "url": "/?tab=book&source=shortcut",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Kalendar Ekonomi",
+      "short_name": "Kalendar",
+      "description": "Semak jadual berita berimpak tinggi & amaran awal",
+      "url": "/?tab=calendar&source=shortcut",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Nota Dagangan SCB",
+      "short_name": "Nota Baru",
+      "description": "Cipta nota strategi SCB baharu",
+      "url": "/?action=new-note&source=shortcut",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

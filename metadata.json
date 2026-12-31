@@ -1,0 +1,6 @@
+{
+  "name": "CartaFX Terminal",
+  "description": "Terminal carta Forex & kripto masa nyata dengan penunjuk teknikal, alat lukisan interaktif, dan kalendar ekonomi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
