@@ -450,6 +450,7 @@ export default function App() {
   );
   const wakeLockSentinelRef = useRef<WakeLockSentinel | null>(null);
   const alertedSignalIdsRef = useRef<Set<string>>(new Set());
+  const closedNotifiedSignalIdsRef = useRef<Set<string>>(new Set());
   const alertedCalendarIdsRef = useRef<Set<string>>(new Set());
 
   const t = getTranslations(lang);
@@ -1491,7 +1492,7 @@ export default function App() {
       ? trackedSignal.direction
       : null;
 
-  // Single bell "ding" + AndroidNotifier shade notification on EVERY NEW active signal (Isyarat)
+  // Single bell "ding" + AndroidNotifier / Web notification ONLY on NEW active signal (Candle Close)
   useEffect(() => {
     if (
       !trackedSignal ||
@@ -1508,24 +1509,95 @@ export default function App() {
     if (alertedSignalIdsRef.current.has(trackedSignal.signalId)) return;
     alertedSignalIdsRef.current.add(trackedSignal.signalId);
 
-    if (deviceAlertPrefs.dingSound) {
-      playDingSound();
+    const symMeta = getSymbolMeta(symbol);
+    const entryTxt = trackedSignal.entryPrice.toFixed(symMeta.decimals);
+    const tpTxt = trackedSignal.tpPips !== null ? `+${trackedSignal.tpPips}p` : '—';
+    const slTxt = trackedSignal.slPips !== null ? `-${trackedSignal.slPips}p` : '—';
+    const title =
+      lang === 'ms'
+        ? `Isyarat ${trackedSignal.direction}: ${symMeta.displaySymbol} (${timeframe})`
+        : `${trackedSignal.direction} Signal: ${symMeta.displaySymbol} (${timeframe})`;
+    const message =
+      lang === 'ms'
+        ? `Masuk: ${entryTxt} | TP: ${tpTxt} | SL: ${slTxt}`
+        : `Entry: ${entryTxt} | TP: ${tpTxt} | SL: ${slTxt}`;
+
+    void sendDeviceNotification(title, message, {
+      channel: 'signals',
+      tag: trackedSignal.signalId,
+      lang,
+      playSound: deviceAlertPrefs.dingSound,
+      sendNotification: deviceAlertPrefs.deviceNotifications,
+    });
+  }, [trackedSignal, deviceAlertPrefs.dingSound, deviceAlertPrefs.deviceNotifications, symbol, timeframe, lang]);
+
+  // Single bell "ding" + AndroidNotifier / Web notification ONLY when a signal closes (TP Hit / SL Hit / Expiry / Guard)
+  useEffect(() => {
+    if (
+      !trackedSignal ||
+      !trackedSignal.signalId ||
+      !trackedSignal.closedOutcome ||
+      !trackedSignal.closedAt ||
+      (trackedSignal.status !== 'EXPIRED' && trackedSignal.status !== 'INVALIDATED')
+    ) {
+      return;
     }
 
-    if (deviceAlertPrefs.deviceNotifications) {
-      const symMeta = getSymbolMeta(symbol);
-      const entryTxt = trackedSignal.entryPrice.toFixed(symMeta.decimals);
-      const tpTxt = trackedSignal.tpPrice.toFixed(symMeta.decimals);
-      const slTxt = trackedSignal.slPrice.toFixed(symMeta.decimals);
-      void sendDeviceNotification({
-        channel: 'signals',
-        tag: trackedSignal.signalId,
-        title: `${t.notifNewSignalTitle}: ${trackedSignal.direction} ${symMeta.displaySymbol} (${timeframe})`,
-        body: `${t.entry}: ${entryTxt} | ${t.takeProfit}: ${tpTxt} | ${t.stopLoss}: ${slTxt}`,
-        lang,
-      });
+    if (closedNotifiedSignalIdsRef.current.has(trackedSignal.signalId)) return;
+    closedNotifiedSignalIdsRef.current.add(trackedSignal.signalId);
+
+    const symMeta = getSymbolMeta(symbol);
+    const spreadNote = spreadPips > 0 ? ` (Spread: ${spreadPips}p)` : '';
+    const closedPips = trackedSignal.closedPips;
+    const absPipsTxt =
+      closedPips !== null && closedPips !== undefined && Number.isFinite(closedPips)
+        ? Math.abs(closedPips).toFixed(1)
+        : '0.0';
+    const signedPipsTxt =
+      closedPips !== null && closedPips !== undefined && Number.isFinite(closedPips)
+        ? `${closedPips > 0 ? '+' : ''}${closedPips.toFixed(1)}`
+        : '0.0';
+
+    let title: string;
+    let message: string;
+
+    if (trackedSignal.invalidationCode === 'TP_HIT') {
+      title =
+        lang === 'ms'
+          ? `TP Tercapai: ${symMeta.displaySymbol}`
+          : `TP Hit: ${symMeta.displaySymbol}`;
+      message = `PROFIT +${absPipsTxt} pip${spreadNote}`;
+    } else if (trackedSignal.invalidationCode === 'SL_BREACH') {
+      title =
+        lang === 'ms'
+          ? `SL Tercapai: ${symMeta.displaySymbol}`
+          : `SL Hit: ${symMeta.displaySymbol}`;
+      message = `${lang === 'ms' ? 'SL Tercapai' : 'SL Hit'}: LOSS -${absPipsTxt} pip${spreadNote}`;
+    } else if (
+      trackedSignal.invalidationCode === 'CONFLUENCE_DROP' ||
+      trackedSignal.invalidationCode === 'ABNORMAL_SPIKE'
+    ) {
+      title =
+        lang === 'ms'
+          ? `Isyarat Dibatalkan: ${symMeta.displaySymbol}`
+          : `Signal Cancelled: ${symMeta.displaySymbol}`;
+      message = `LOSS ${signedPipsTxt} pip${spreadNote}`;
+    } else {
+      title =
+        lang === 'ms'
+          ? `Isyarat Tamat (75%): ${symMeta.displaySymbol}`
+          : `Signal Expired (75%): ${symMeta.displaySymbol}`;
+      message = `${trackedSignal.closedOutcome} ${signedPipsTxt} pip${spreadNote}`;
     }
-  }, [trackedSignal, deviceAlertPrefs.dingSound, deviceAlertPrefs.deviceNotifications, symbol, timeframe, t, lang]);
+
+    void sendDeviceNotification(title, message, {
+      channel: 'signals',
+      tag: `${trackedSignal.signalId}_closed`,
+      lang,
+      playSound: deviceAlertPrefs.dingSound,
+      sendNotification: deviceAlertPrefs.deviceNotifications,
+    });
+  }, [trackedSignal, deviceAlertPrefs.dingSound, deviceAlertPrefs.deviceNotifications, symbol, spreadPips, lang]);
 
   // Single bell "ding" + AndroidNotifier shade notification on EVERY NEW Kalendar Ekonomi alert
   useEffect(() => {

@@ -62,11 +62,9 @@ export interface AndroidNotifierBridge {
     importance: number
   ) => void;
   showNotification?: (
-    id: string,
-    channelId: string,
     title: string,
-    body: string,
-    importance: number
+    message: string,
+    ...extraArgs: unknown[]
   ) => void;
   notify?: (title: string, body: string, channelId?: string) => void;
   requestPermission?: () => boolean | string | void;
@@ -270,35 +268,90 @@ export interface SendDeviceNotificationOptions {
   title: string;
   body: string;
   lang?: Language;
+  playSound?: boolean;
+}
+
+export interface SendDeviceNotificationMeta {
+  channel?: 'signals' | 'calendar' | 'network';
+  tag?: string;
+  lang?: Language;
+  playSound?: boolean;
+  sendNotification?: boolean;
 }
 
 /**
- * Dispatches a notification to the Android notification shade even while the app runs in foreground.
- * Priority:
- *   1. Native window.AndroidNotifier bridge (with NotificationChannel)
- *   2. ServiceWorkerRegistration.showNotification (Chrome Android shade)
- *   3. Standard window.Notification API fallback
+ * Unified device notification helper:
+ *   1. Native Android TWA WebView bridge: window.AndroidNotifier.showNotification(title, message)
+ *   2. Standard browser Notification API (and SW shade fallback on Chrome Android) with icon '/pwa-192x192.png'
+ *   3. Optional subtle "Ding" alert chime when enabled
  */
-export async function sendDeviceNotification(
+export function sendDeviceNotification(
+  title: string,
+  message: string,
+  meta?: SendDeviceNotificationMeta
+): Promise<boolean>;
+export function sendDeviceNotification(
   options: SendDeviceNotificationOptions
+): Promise<boolean>;
+export async function sendDeviceNotification(
+  titleOrOptions: string | SendDeviceNotificationOptions,
+  messageArg?: string,
+  metaArg?: SendDeviceNotificationMeta
 ): Promise<boolean> {
-  const ch = NOTIFICATION_CHANNELS[options.channel];
-  const lang = options.lang ?? 'ms';
+  const title = typeof titleOrOptions === 'string' ? titleOrOptions : titleOrOptions.title;
+  const message =
+    typeof titleOrOptions === 'string' ? (messageArg ?? '') : titleOrOptions.body;
+  const channel =
+    typeof titleOrOptions === 'string' ? (metaArg?.channel ?? 'signals') : titleOrOptions.channel;
+  const tag =
+    typeof titleOrOptions === 'string'
+      ? (metaArg?.tag ?? `cartafx_${Date.now()}`)
+      : titleOrOptions.tag;
+  const lang =
+    typeof titleOrOptions === 'string' ? (metaArg?.lang ?? 'ms') : (titleOrOptions.lang ?? 'ms');
+  const playSound =
+    typeof titleOrOptions === 'string' ? Boolean(metaArg?.playSound) : Boolean(titleOrOptions.playSound);
+  const shouldDeliver =
+    typeof titleOrOptions === 'string' ? metaArg?.sendNotification !== false : true;
+
+  if (playSound) {
+    playDingSound();
+  }
+
+  if (!shouldDeliver || typeof window === 'undefined') {
+    return false;
+  }
+
+  const ch = NOTIFICATION_CHANNELS[channel];
   let deliveredViaBridge = false;
 
-  // 1. Native AndroidNotifier WebView bridge
-  const bridge = getAndroidNotifier();
-  if (bridge) {
+  // 1. Native Android TWA WebView bridge (primary 2-arg call: title, message)
+  if (window.AndroidNotifier && typeof window.AndroidNotifier.showNotification === 'function') {
     initAndroidNotificationChannels(lang);
-    const id = String(++notificationSeq);
     try {
-      if (typeof bridge.showNotification === 'function') {
-        bridge.showNotification(id, ch.id, options.title, options.body, ch.importance);
+      window.AndroidNotifier.showNotification(title, message);
+      deliveredViaBridge = true;
+    } catch {
+      // Fallback attempt if container exposes legacy 5-arg signature
+      try {
+        const id = String(++notificationSeq);
+        window.AndroidNotifier.showNotification(
+          id as unknown as string,
+          ch.id,
+          title,
+          message,
+          ch.importance
+        );
         deliveredViaBridge = true;
-      } else if (typeof bridge.notify === 'function') {
-        bridge.notify(options.title, options.body, ch.id);
-        deliveredViaBridge = true;
+      } catch {
+        deliveredViaBridge = false;
       }
+    }
+  } else if (window.AndroidNotifier && typeof window.AndroidNotifier.notify === 'function') {
+    initAndroidNotificationChannels(lang);
+    try {
+      window.AndroidNotifier.notify(title, message, ch.id);
+      deliveredViaBridge = true;
     } catch {
       deliveredViaBridge = false;
     }
@@ -306,33 +359,33 @@ export async function sendDeviceNotification(
 
   if (deliveredViaBridge) return true;
 
-  // 2. Service Worker shade notification (works in Chrome Android even while tab is visible)
-  if (typeof window === 'undefined' || !('Notification' in window)) return false;
-  if (Notification.permission !== 'granted') return false;
+  // 2. Fallback for regular browsers
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
 
   const notifOptions: NotificationOptions = {
-    body: options.body,
-    tag: options.tag,
+    body: message,
+    icon: '/pwa-192x192.png',
+    badge: '/pwa-192x192.png',
+    tag,
     renotify: true,
     requireInteraction: false,
-    silent: true, // Our single bell "ding" handles sound cleanly without double-beeping
+    silent: true,
   } as NotificationOptions;
 
   try {
-    const reg = await registerNotificationServiceWorker();
-    if (reg && typeof reg.showNotification === 'function') {
-      await reg.showNotification(options.title, notifOptions);
-      return true;
-    }
-  } catch {
-    // Fallback to Notification constructor below
-  }
-
-  // 3. Direct Notification API fallback (desktop browsers)
-  try {
-    new Notification(options.title, notifOptions);
+    new Notification(title, notifOptions);
     return true;
   } catch {
+    // Some mobile browsers (Chrome Android) require ServiceWorkerRegistration.showNotification
+    try {
+      const reg = await registerNotificationServiceWorker();
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, notifOptions);
+        return true;
+      }
+    } catch {
+      return false;
+    }
     return false;
   }
 }

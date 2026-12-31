@@ -26,7 +26,6 @@ import {
   isAndroidBridgeAvailable,
   isWakeLockSupported,
   NOTIFICATION_CHANNELS,
-  playDingSound,
   sendDeviceNotification,
 } from '../../services/deviceAlerts';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
@@ -505,13 +504,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    playDingSound();
-                    void sendDeviceNotification({
+                    void sendDeviceNotification(t.testAlertTitle, t.testAlertBody, {
                       channel: 'signals',
                       tag: `cartafx_test_${Date.now()}`,
-                      title: t.testAlertTitle,
-                      body: t.testAlertBody,
                       lang,
+                      playSound: true,
                     });
                   }}
                   className="min-h-[34px] px-3 rounded-md bg-[#161C2C] hover:bg-[#1E2638] border border-[#253047] text-slate-200 text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors"
